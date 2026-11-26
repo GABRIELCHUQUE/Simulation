@@ -1,7 +1,7 @@
 package Taxonomía;
 
 import Algoritmos.NameGenerator;
-import Genes.Gen;
+import Organismos.Componentes.Genetica.Gen;
 
 import java.util.*;
 

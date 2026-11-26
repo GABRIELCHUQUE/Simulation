@@ -1,7 +1,7 @@
 package Estructuras.Plantas;
 
 import Estructuras.Generales.GraphNode;
-import Mundo.Tile;
+import Mundo.Fisico.Tile;
 
 public class Root extends GraphNode {
     /// Constructor

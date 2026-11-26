@@ -1,125 +1,92 @@
 package Organismos;
 
 import Algoritmos.Randomizer;
-import Estrategias.Recolección.FeedingStrategy;
-import Estrategias.Recolección.Grazing;
-import Genes.Gen;
-import Genes.GenesTemplates;
-import Mundo.Tile;
-import Mundo.World;
-import Organismos.Enums.Decision;
-import Organismos.Organos.Brain;
+import Organismos.Componentes.Genetica.Gen;
+import Organismos.Componentes.Genetica.GenesTemplates;
+import Mundo.Fisico.Tile;
+import Mundo.Fisico.World;
+import Organismos.Componentes.Biomass;
+import Organismos.Componentes.Genetica.Genome;
+import Organismos.Organos.Cerebro.Comportamiento.Comportamientos.Behavior;
+import Organismos.Organos.Cerebro.Comportamiento.Stimuli;
+import Organismos.Organos.Cerebro.Comportamiento.Stimulus;
+import Organismos.Organos.Cerebro.Comportamiento.StimulusInfo;
+import Organismos.Organos.Cerebro.Regiones.Thalamus;
+import Organismos.Organos.Stomach;
+import Organismos.Organos.Cerebro.Brain;
 
 import java.util.List;
 import java.util.Map;
 
 public class Animal extends Lifeform {
-    /// Estático
-    private static final FeedingStrategy GRAZING = new Grazing();
-
     /// Atributos
-    private Brain brain;
-
-    private final FeedingStrategy feeding;
-
-    private int jawStrength;
-
+    private int cooldown;
     private int awakeTime;
-    private double hydration;
-    private double hydroReserve;
+    private Boolean sex;
+
+    private final Brain brain;
+    private final Stomach stomach;
+
+    private Tile[] myArea;
 
     /// Constructor
-    public Animal() {
-        super(GenesTemplates.animalTemplate());
-        this.brain = new Brain();
-        this.feeding = GRAZING;
-        this.jawStrength = 5;
+    public Animal(Genome genome, Map<Stimulus, StimulusInfo> stimuli) {
+        super(genome);
         this.awakeTime = 0;
-        this.hydration = genes.get(Gen.MAX_HYDRATION);
-        this.hydroReserve = 0;
+        this.sex = null;
+        this.brain = new Brain(new Thalamus(stimuli));
+        this.stomach = new Stomach(genome.stomachCapacity(),
+                genome.get(Gen.DIGESTION_RATE));
+        this.myArea = null;
     }
 
-    /// Turno
+    public Animal() {
+        this(new Genome(GenesTemplates.animalTemplate()),
+                Stimuli.animalStimuli());
+    }
+
+    /// Ciclo de vida
     @Override
     public void turn() {
-        metabolism();
+        addEnergy(stomach.process()); metabolism();
 
-        for (int i = 0; i < genes.get(Gen.MOVEMENT_POINTS); i++) {
-            Tile[] myArea = brain.nearbyTiles(this,getVisionRange());
-            List<Lifeform> lifeforms = brain.nearbyLifeforms(myArea);
+        int vision = genome.get(Gen.VISION_RANGE);
 
-            Decision decision = takeDecision(lifeforms);
-            execute(decision,lifeforms);
-        }
-
-        if (health < genes.get(Gen.MAX_HEALTH)) curation();
-    }
-
-    /// Métodos del turno
-    private void execute(Decision decision, List<Lifeform> lifeforms) {
-        switch (decision) {
-            case FEED: feed(feeding.selectFood(this,lifeforms)); break;
-            case DRINK: drink(); break;
-            case FLEE: flee(); break;
-            case EXPLORE: explore(); break;
-        }
-    }
-
-    private void feed(Lifeform food) {
-        if (brain.recordFood(food == null)) {
-            explore();
-            return;
-        }
-
+        /// Información del turno
         World world = World.getWorld();
-        double distance = distance(world.getTile(this),
-                world.getTile(food));
+        Tile location = world.getTile(this);
 
-        if (distance < 1.5) consumeFromLifeform(food);
-        else {
-            Tile target = world.getTile(food);
-            movement(target);
+        for (int i = 0; i < genome.get(Gen.MOVEMENT_POINTS); i++) {
+            if (myArea == null) myArea = brain.nearbyTiles
+                    (world,location,vision);
+            List<Lifeform> lifeforms = brain.nearbyLifeforms(myArea);
+            execute(brain.selectBehavior(world,myArea,lifeforms),lifeforms);
         }
+
+        if (health < genome.get(Gen.MAX_HEALTH)) curation();
     }
 
-    private void drink() {
-        /*
-        if(here.getTypeofTerrain()== Terrain.SHALLOW_WATER || here.getHumidityLv()>=70){hydration=Math.min(100,hydration+30);needs.drink(35);return;}
-        Tile target=null;double best=Double.MAX_VALUE;
-        for(Tile t:tiles)if(t.getTypeofTerrain()==Terrain.SHALLOW_WATER || t.getHumidityLv()>=70){double d=distance(here,t);if(d<best){best=d;target=t;}}
-        if(target!=null){if(best<=1.5){hydration=Math.min(100,hydration+25);needs.drink(30);}else{movement.moveToward(w,here,target);useEnergy(moveCost);}}
-        else {hydration=Math.min(100,hydration+Math.max(0,here.getHumidityLv()/10.0));}
-         */
+    private void execute(Behavior behavior, List<Lifeform> lifeforms) {
+        behavior.execute
+                (this,lifeforms);
     }
 
-    private void flee() {
-        /*
-        Tile threat=null;double best=-1;
-        for(Tile t:tiles)if(t.getSurface() instanceof Animal && isPotentialThreat((Animal)t.getSurface())){double d=distance(here,t);if(d<best || threat==null){best=d;threat=t;}}
-        if(threat!=null){Tile destination=null;double far=-1;for(Tile t:tiles)if(t.getSurface()==null){double d=distance(t,threat);if(d>far){far=d;destination=t;}}
-            if(destination!=null)movement.moveToward(w,here,destination);
-        } else movement.moveRandom(w,here);
-        useEnergy(moveCost*1.8);needs.addStress(-15);
-         */
+    /// Métodos de alimentación
+    public void consumeFromLifeform(Lifeform lifeform) {
+        double damage = lifeform.receiveDamage(genome.getNorm(Gen.JAW_STRENGTH));
+        Biomass food = null;
+        if (lifeform instanceof Plant)
+            food = extractFromLifeform(lifeform, damage);
+        else if (lifeform.isDead())
+            food = extractFromLifeform(lifeform,damage);
+
+        if (food != null) stomach.ingest(food);
     }
 
-    private void explore() {
-        movement();
-    }
-
-    private void consumeFromLifeform(Lifeform food) {
-        double damage = food.applyDamage(jawStrength);
-        if (food instanceof Plant) addEnergy(digestion(damage));
-        else if (food.isDead()) {
-            addEnergy(food.energy);
-        }
-    }
-
-    /// Métodos de decisión
-    private Decision takeDecision(List<Lifeform> lifeforms) {
-        Plant food = (Plant) feeding.selectFood(this,lifeforms);
-        return brain.takeDecision(hydration,false,food != null,
-                false,canReproduce());
+    private Biomass extractFromLifeform(Lifeform lifeform, double amount) {
+        Biomass biomass = lifeform.reserve.extract(amount);
+        if (biomass.amount() > 0) return biomass;
+        return lifeform.biomass.extract(amount);
     }
 
     public double distance(Tile a, Tile b) {
@@ -161,6 +128,7 @@ public class Animal extends Lifeform {
                 if(occupant!=null) {
                     from.setSurface(null);
                     next.setSurface(occupant);
+                    world.move(this,);
                     world.updateLocation((Organismos.Lifeform)occupant,next);
                 }
             }
@@ -170,20 +138,10 @@ public class Animal extends Lifeform {
     /// Métodos metabolicos
     @Override
     protected void metabolism() {
-        useEnergy(getQuota()); awakeTime++;
+        useEnergy(getQuota());
 
-        brain.updateNeeds(energy,genes.get(Gen.MAX_ENERGY),
-                hydration,genes.get(Gen.MAX_HYDRATION),
-                awakeTime,genes.get(Gen.MAX_AWAKE_TIME));
-    }
-
-    private double digestion(double amount) {
-        double efficiency = (double) genes.get(Gen.DIGESTION_EFFICIENCY) / 1000;
-        double absorbed = amount * efficiency;
-        double cost = useEnergy((double) genes
-                .get(Gen.DIGESTION_COST) / 10);
-
-        return Math.max(0,absorbed - cost);
+        brain.updateNeeds(genome,energy,
+                stomach.getUsedCapacity(),awakeTime);
     }
 
     /// Métodos reproductivos
@@ -193,26 +151,51 @@ public class Animal extends Lifeform {
     }
 
     private boolean canReproduce() {
-        return !isGrowing() &&
-                hasEnergy(genes.get(Gen.MAX_ENERGY)*0.65);
+        return !isGrowing() && hasEnergy(genome.get(Gen.MAX_ENERGY)*0.65);
     }
 
     /// Getters
     private int getVisionRange() {
-        return genes
-                .get(Gen.VISION_RANGE);
+        return genome.get(Gen.VISION_RANGE);
     }
+
+    // Métodos energéticos
+    public void progressAwakeTime() {
+        awakeTime++;
+    }
+
+    // Métodos reproductivos
+
+    // Métodos de movimiento
+
+    // Métodos de consulta
+
 
     /// Otros
     @Override
+    public boolean caOccupy(Tile tile) {
+        if (tile == null) return false;
+        if (tile.getTypeofTerrain().isWater()) return false;
+        return tile.getSurface() == null;
+    }
+
+    @Override
+    public void attachToWorld(Tile tile) {
+        tile.setSurface(this);
+    }
+
+    @Override
     public String toString() {
-        return "A";
+        double diet = genome.getNorm(Gen.DIET);
+        if (diet > 7.5) return "C";
+        if (diet > 2.5) return "O";
+        return "H";
     }
 
     @Override
     public String getStatus() {
         return super.getStatus() +
-            String.format(" | Hambre %.0f Sed %.0f Agua %.0f Sueño %.0f",
-                brain.getHunger(),brain.getThirst(),hydration,brain.getSleep());
+            String.format(" | Hambre %.0f Sueño %.0f",
+                brain.getHunger(),brain.getSleep());
     }
 }

@@ -1,17 +1,17 @@
 package Organismos;
 
-import Estados.Plantas.DayState;
-import Estados.Plantas.NightState;
-import Estados.Plantas.PlantState;
-import Estrategias.Reproduccion_P.Fragmentation;
-import Estrategias.Reproduccion_P.ReproducePlStrategy;
+import Organismos.Vegetal.Estados.DayState;
+import Organismos.Vegetal.Estados.NightState;
+import Organismos.Vegetal.Estados.PlantState;
+import Organismos.Vegetal.Reproduccion.Fragmentation;
+import Organismos.Vegetal.Reproduccion.ReproducePlStrategy;
 import Estructuras.Plantas.RootSystem;
 
-import Mundo.World;
-import Genes.Gen;
-import Genes.GenesTemplates;
-
-import java.util.Map;
+import Mundo.Fisico.Tile;
+import Organismos.Componentes.Genetica.Gen;
+import Organismos.Componentes.Genetica.GenesTemplates;
+import Organismos.Componentes.Biomass;
+import Organismos.Componentes.Genetica.Genome;
 
 public class Plant extends Lifeform {
     /// Estatico
@@ -25,24 +25,19 @@ public class Plant extends Lifeform {
 
     /// Constructors
     public Plant() {
-        super(GenesTemplates.plantTemplate());
+        super(new Genome(GenesTemplates.plantTemplate()));
         this.rootSystem = new RootSystem();
         this.state = new DayState();
         this.reproduction = new Fragmentation();
     }
 
-    public Plant(Map<Gen,Integer> genes, int energy) {
-        super(genes, energy);
-        this.rootSystem = new RootSystem();
-        this.state = new DayState();
+    public Plant(Genome genome, Biomass biomass, RootSystem rootSystem) {
+        super(genome);
+        this.energy = 0;
+        this.biomass = biomass;
         this.reproduction = new Fragmentation();
-    }
-
-    public Plant(Map<Gen,Integer> genes, int energy, RootSystem rootSystem) {
-        super(genes, energy);
         this.rootSystem = rootSystem;
         this.state = new DayState();
-        this.reproduction = new Fragmentation();
     }
 
     /// Turno
@@ -52,19 +47,19 @@ public class Plant extends Lifeform {
 
         photosynthesis(); metabolism();
 
-        if (health < genes.get(Gen.MAX_HEALTH)) curation();
-        if ((isGrowing()) && (energy / genes.get(Gen.MAX_ENERGY) > 0.9)) grow();
+        if (health < genome.get(Gen.MAX_HEALTH)) curation();
+        if ((isGrowing()) && (energy / genome.get(Gen.MAX_ENERGY) > 0.9)) grow();
 
-        if (hasEnergy(genes.get(Gen.MAX_ENERGY))) {
-            double budget = (energy + reserve)/10.0;
+        if (hasEnergy(genome.get(Gen.MAX_ENERGY))) {
+            double budget = (energy + reserve.energy())/10.0;
             budget -= useReserve(rootSystem.growRoots(budget));
 
             if (rootSystem.getIntegrity() > 80)
                 useReserve(rootSystem.takeRoots(budget,
-                        genes.get(Gen.RESISTANCE_WATER)));
+                        genome.get(Gen.RESISTANCE_WATER)));
         }
 
-        if (hasEnergy(genes.get(Gen.MAX_ENERGY) * 2))
+        if (hasEnergy(genome.get(Gen.MAX_ENERGY) * 2))
             reproduction();
     }
 
@@ -74,27 +69,26 @@ public class Plant extends Lifeform {
     }
 
     public double photosynthesis(int light, double water) {
-        int lightResistance = genes.get(Gen.LIGHT_RESISTANCE);
+        int lightResistance = genome.get(Gen.LIGHT_RESISTANCE);
         if (light > lightResistance) health -= (light - lightResistance) /10.0;
 
         if (water <= 0 || light <= 0) return 0;
 
         double lightFactor = light/100.0;
-        double waterFactor = water / genes.get(Gen.QUOTA_WATER);
-        return genes.get(Gen.PHOTO_EFFICIENCY) * lightFactor *
+        double waterFactor = water / genome.get(Gen.QUOTA_WATER);
+        return genome.get(Gen.PHOTO_EFFICIENCY) * lightFactor *
                 waterFactor * getAgeFactor();
     }
 
     public double collectWater() {
-        return rootSystem.collectWater(genes.get(Gen.RESISTANCE_WATER),
-                genes.get(Gen.QUOTA_WATER));
+        return rootSystem.collectWater(genome.get(Gen.RESISTANCE_WATER),
+                genome.get(Gen.QUOTA_WATER));
     }
 
-    public void takeFirstRoot() {
+    public void takeFirstRoot(Tile tile) {
         if (!rootSystem.isEmpty()) return;
-        useEnergy(rootSystem.takeRoot(
-                null, World.getWorld().getTile(this),10
-        ));
+        useEnergy(rootSystem.takeRoot
+            (null, tile,10));
     }
 
     /// Métodos metabólicos
@@ -106,7 +100,7 @@ public class Plant extends Lifeform {
     @Override
     public double getQuota() {
         return super.getQuota() +
-                0.25*(rootSystem.size() - 1);
+                0.15*(rootSystem.size() - 1);
     }
 
     /// Métodos reproductivos
@@ -120,6 +114,21 @@ public class Plant extends Lifeform {
     }
 
     /// Otros
+    @Override
+    public boolean caOccupy(Tile tile) {
+        if (tile == null) return false;
+        if (tile.getTypeofTerrain().isWater()) return false;
+        if (tile.getSoil() != null) return false;
+        if (tile.getSubsoil() == null) return true;
+        return rootSystem.contains(tile.getSubsoil());
+    }
+
+    @Override
+    public void attachToWorld(Tile tile) {
+        if (rootSystem.isEmpty()) takeFirstRoot(tile);
+        tile.setSoil(this);
+    }
+
     public void setState(PlantState state) {
         this.state = state;
     }

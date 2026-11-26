@@ -1,0 +1,61 @@
+package Organismos.Componentes.Genetica;
+
+public enum Gen {
+    /// Genes generales
+    MAX_BIOMASS(10,400),
+    MIN_BIOMASS(10,70,100),
+
+    MAX_ENERGY(1, 200),
+    MAX_HEALTH(1, 200),
+
+    BIOMASS_DENSITY(10,65,10),
+    QUOTA_ENERGY(10, 200,100),
+    CURATION_FACTOR(0, 10),
+
+    /// Genes de crecimiento
+    BIRTH_BIOMASS_RATIO(10,55,100),
+    MATURITY(1, 500),
+    GROW_FACTOR(1, 10),
+    OLD_AGE_START(1, 1000),
+
+    /// Genes vegetales
+    PHOTO_EFFICIENCY(0, 20),
+    LIGHT_RESISTANCE(0, 200),
+    RESISTANCE_WATER(0, 100),
+    QUOTA_WATER(1, 10),
+
+    /// Genes animales
+    VISION_RANGE(10,200,10),
+    MOVEMENT_POINTS(1,5),
+
+    MAX_AWAKE_TIME(2,35),
+
+    DIGESTION_COST(1,5),
+    DIGESTION_RATE(1,40,10),
+    STOMACH_BIOMASS(10,85,100),
+
+    DIET(1,1000,100),
+    JAW_STRENGTH(10,300,10);
+
+    private final int min;
+    private final int max;
+    private final byte divisor;
+
+    Gen(int min, int max) {
+        this(min,max,1);
+    }
+
+    Gen(int min, int max, int divisor) {
+        this.min = min;
+        this.max = max;
+        this.divisor = (byte) divisor;
+    }
+
+    public double normalize(int value) {
+        return (double) value / divisor;
+    }
+
+    public int clamp(int value) {
+        return Math.max(min, Math.min(max, value));
+    }
+}

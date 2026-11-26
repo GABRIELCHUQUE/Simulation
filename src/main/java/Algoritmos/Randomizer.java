@@ -24,9 +24,17 @@ public class Randomizer {
         return array[i];
     }
 
+    public static boolean probability(int p) {
+        return probability(p / 100.0);
+    }
+
     public static boolean probability(double p) {
         double n = Math.random();
         return n <= p;
+    }
+
+    public static int nextInt(int n) {
+        return RANDOM.nextInt(n);
     }
 
     public static int randomRange(int min, int max) {

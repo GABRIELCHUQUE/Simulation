@@ -1,6 +1,6 @@
 package Estructuras.Generales;
 
-import Mundo.Tile;
+import Mundo.Fisico.Tile;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -48,7 +48,7 @@ public class GraphSystem {
 
     public void addNode(GraphNode node, Tile tile) {
         system.put(node,tile);
-        tile.setUnderground(node);
+        tile.setSubsoil(node);
     }
 
     public void removeNode(GraphNode node) {
@@ -91,6 +91,10 @@ public class GraphSystem {
 
     public boolean isEmpty() {
         return system.isEmpty();
+    }
+
+    public boolean contains(GraphNode node) {
+        return system.containsKey(node);
     }
 
     public Set<GraphNode> keySet() {

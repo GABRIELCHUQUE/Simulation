@@ -1,10 +1,9 @@
 package Estructuras.Plantas;
 
-import Algoritmos.Randomizer;
 import Estructuras.Generales.GraphNode;
 import Estructuras.Generales.GraphSystem;
-import Mundo.Tile;
-import Mundo.World;
+import Mundo.Fisico.Tile;
+import Mundo.Fisico.World;
 
 import java.util.*;
 
@@ -32,7 +31,7 @@ public class RootSystem extends GraphSystem {
     }
 
     public void destroyRoot(Root root) {
-        system.get(root).setUnderground(null);
+        system.get(root).setSubsoil(null);
         removeNode(root);
     }
 
@@ -99,7 +98,7 @@ public class RootSystem extends GraphSystem {
 
         aux = null;
         for (Tile tile : tiles) {
-            if (tile.getUnderground() != null) continue;
+            if (tile.getSubsoil() != null) continue;
             if (tile.getHumidityLv() > waterResistance) continue;
             if (aux == null) {aux = tile; continue;}
             if (tile.getHumidityLv() > aux.getHumidityLv()) aux = tile;

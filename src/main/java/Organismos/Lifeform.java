@@ -1,50 +1,88 @@
 package Organismos;
 
-import Algoritmos.Randomizer;
-import Genes.Gen;
-
-import java.util.*;
+import Organismos.Componentes.Genetica.Gen;
+import Mundo.Fisico.Tile;
+import Organismos.Componentes.Biomass;
+import Organismos.Componentes.Genetica.Genome;
 
 public abstract class Lifeform {
-    /// Estatico
-    private static final Set<Integer> IDS = new HashSet<>();
-
     /// Atributos
-    private final int id;
+    private int id;
 
-    protected Map<Gen,Integer> genes;
+    protected Genome genome;
 
     protected double health;
     protected double energy;
-    protected double reserve;
+
+    protected Biomass reserve;
+    protected Biomass biomass;
 
     private int growthProgress;
     private int age;
 
     /// Constructor
-    public Lifeform(Map<Gen, Integer> genes) {
-        this.id = generateId();
-        this.genes = genes;
-        this.energy = genes.get(Gen.MAX_ENERGY);
-        this.reserve = 0;
-        this.health = genes.get(Gen.MAX_HEALTH);
+    public Lifeform(Genome genome) {
+        this.genome = genome;
+        this.health = genome.get(Gen.MAX_HEALTH);
+        this.energy = genome.get(Gen.MAX_ENERGY);
+        this.biomass = new Biomass(genome.get(Gen.MAX_BIOMASS),
+                genome.getNorm(Gen.BIOMASS_DENSITY));
+        this.reserve = new Biomass(0,genome
+                .getNorm(Gen.BIOMASS_DENSITY));
         this.growthProgress = 0;
         this.age = 0;
     }
 
-    public Lifeform(Map<Gen, Integer> genes, double energy) {
-        this(genes);
-        this.energy = energy;
+    /// Ciclo de vida
+    public abstract void turn();
+
+    public void growOld() {
+        age++;
     }
 
-    /// Turno
-    public abstract void turn();
+    protected double getAgeFactor() {
+        int oldAge = genome.get(Gen.OLD_AGE_START);
+        if (age < oldAge) return 1.0;
+        double yearsOld = age - oldAge;
+        return Math.exp(-0.02 * yearsOld);
+    }
+
+    protected abstract void metabolism();
+
+    public boolean isDead() {
+        return health <= 0;
+    }
+
+    public boolean isGrowing() {
+        return growthProgress < genome.get(Gen.MATURITY);
+    }
 
     /// Métodos energéticos
     protected boolean hasEnergy(double amount) {
-        return energy + reserve >= amount;
+        return hasEnergy(amount,true);
     }
 
+    protected boolean hasEnergy(double amount, boolean preserveBiomass) {
+        double total = energy + reserve.energy();
+        if (preserveBiomass) return total >= amount;
+
+        total += availableBiomass() * genome.getNorm(Gen.BIOMASS_DENSITY);
+
+        return total >= amount;
+    }
+
+    private double availableBiomass() {
+        return Math.max(0,biomass.amount() -
+                genome.get(Gen.MAX_BIOMASS) *
+                        genome.getNorm(Gen.MIN_BIOMASS));
+    }
+
+    public double getQuota() {
+        double quota = genome.getNorm(Gen.QUOTA_ENERGY);
+        return quota * biomass.amount() + (quota / 1.81) * reserve.amount() ;
+    }
+
+    /// Métodos de consumo
     public double useEnergy(double amount) {
         return useEnergy(amount,true);
     }
@@ -61,110 +99,119 @@ public abstract class Lifeform {
         if (amount == 0) return used;
 
         if (callback) amount -= useReserve(amount,false);
-        if (amount > 0) health -= amount;
+
+        if (amount > 0) extractBiomass(amount);
         return used;
     }
 
     private double useReserve(double amount, boolean callback) {
         double used = amount;
 
-        double consumed = Math.min(reserve,amount);
-        reserve -= consumed; amount -= consumed;
+        double consumed = extractReserve(amount);
+        amount -= consumed;
         if (amount == 0) return used;
 
         if (callback) amount -= useEnergy(amount,false);
-        if (amount > 0) health -= amount;
+
+        if (amount > 0) extractBiomass(amount);
         return used;
     }
 
-    public void addEnergy(double amount) {
-        double added = Math.min(genes.get(Gen.MAX_ENERGY) - energy,amount);
-        energy += added; amount -= added; reserve += amount;
+    /// Métodos de almacenamiento y extracción
+    private double extractReserve(double amount) {
+        double biomassDensity = reserve.density();
+
+        double biomassRequired = amount / biomassDensity;
+        double biomassExtracted = Math.min(reserve.amount(),biomassRequired);
+        reserve.decrease(biomassExtracted);
+
+        return biomassExtracted * biomassDensity;
     }
 
-    /// Métodos metabólicos
-    protected abstract void metabolism();
+    private void extractBiomass(double amount) {
+        double biomassDensity = biomass.density();
 
-    public double getQuota() {
-        return genes
-                .get(Gen.QUOTA_ENERGY);
+        double biomassRequired = amount / biomassDensity;
+        double biomassExtracted = Math.min(availableBiomass(),biomassRequired);
+        biomass.decrease(biomassExtracted);
+        amount -= biomassExtracted * biomassDensity;
+
+        if (amount > 0) receiveDamage(amount);
+    }
+
+    public void addEnergy(double amount) {
+        double added = Math.min(genome.get(Gen.MAX_ENERGY) - energy, amount);
+        energy += added; amount -= added;
+        if (amount == 0) return;
+
+        double biomassAmount = amount / genome.getNorm(Gen.BIOMASS_DENSITY);
+        added = Math.min(genome.get(Gen.MAX_BIOMASS) - biomass.amount(), biomassAmount);
+        biomass.increase(added); biomassAmount -= added;
+
+        reserve.increase(biomassAmount);
+    }
+
+    /// Métodos de salud y crecimiento
+    protected double receiveDamage(double amount) {
+        if (amount <= 0) return amount;
+        health = Math.max(0, health - amount);
+        return amount;
     }
 
     protected void curation() {
-        double percent = energy / genes.get(Gen.MAX_ENERGY);
+        double percent = energy / genome.get(Gen.MAX_ENERGY);
         if (percent <= 0.7) return;
 
-        double factor = Math.min(genes.get(Gen.CURATION_FACTOR),
-                genes.get(Gen.MAX_HEALTH) - health);
+        double factor = Math.min(genome.get(Gen.CURATION_FACTOR),
+                genome.get(Gen.MAX_HEALTH) - health);
         if (!hasEnergy(factor)) return;
 
-        useReserve(factor);
-        health += factor;
+        health += useReserve(factor);
     }
 
     protected void grow() {
-        int growFactor = genes.get(Gen.GROW_FACTOR);
+        int growFactor = Math.min
+                (genome.get(Gen.MATURITY) - growthProgress,
+                genome.get(Gen.GROW_FACTOR));
         if (!hasEnergy(growFactor)) return;
-        useReserve(growFactor);
-        growthProgress += growFactor;
-    }
-
-    public void growOld() {
-        age++;
+        growthProgress += (int) useReserve(growFactor);
     }
 
     /// Métodos reproductivos
-    public Map<Gen,Integer> replicateGenes() {
-        Map<Gen,Integer> copy = new HashMap<>();
-        for (Gen gen: genes.keySet()) {
-            int value = genes.get(gen);
-            if (Randomizer.probability(0.15))
-                value += Randomizer.randomRange(-5,5);
-            copy.put(gen,gen.clamp(value));
-        } return copy;
-    }
-
     protected abstract void reproduction();
 
-    /// Métodos de identificación
-    private int generateId() {
-        while (true) {
-            int n = Randomizer.RANDOM.nextInt(Integer.MAX_VALUE);
-            if (IDS.add(n)) return n;
-        }
+    public Genome replicateGenes() {
+        return genome.replicate();
     }
 
     /// Otros
-    public double applyDamage(double damage) {
-        health -= damage;
-        return damage;
+    public Biomass getReserve() {
+        return reserve;
     }
 
-    public boolean isDead() {
-        return health <= 0;
+    public Biomass getBiomass() {
+        return biomass;
     }
 
-    public boolean isGrowing() {
-        return growthProgress < genes.get(Gen.MATURITY);
+    public int getId() {
+        return id;
     }
 
-    protected double getAgeFactor() {
-        int oldAge = genes.get(Gen.OLD_AGE_START);
-        if (age < oldAge) return 1.0;
-        double yearsOld = age - oldAge;
-        return Math.exp(-0.02 * yearsOld);
+    public void setId(int id) {
+        this.id = id;
     }
+
+    public abstract boolean caOccupy(Tile tile);
+
+    public abstract void attachToWorld(Tile tile);
 
     public String getStatus() {
         return String.format(
-                "Health: %.1f/%d | Energy: %.0f/%d | Reserve: %.0f | Growth: %d |Edad: %d | Quota: %.2f",
-                health, genes.get(Gen.MAX_HEALTH),
-                energy, genes.get(Gen.MAX_ENERGY),
-                reserve, growthProgress, age, getQuota()
+                "Health: %.1f/%d | Energy: %.0f/%d | Biomass: %.0f | Reserve: %.0f | Growth: %d |Edad: %d | Quota: %.2f",
+                health, genome.get(Gen.MAX_HEALTH),
+                energy, genome.get(Gen.MAX_ENERGY),
+                biomass.amount(),
+                reserve.amount(), growthProgress, age, getQuota()
         );
-    }
-
-    public Map<Gen, Integer> getGenes() {
-        return genes;
     }
 }
