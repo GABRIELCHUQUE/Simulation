@@ -12,6 +12,8 @@ public enum Gen {
     QUOTA_ENERGY(10, 200,100),
     CURATION_FACTOR(0, 10),
 
+    ARMOR(100,8000,100),
+
     /// Genes de crecimiento
     BIRTH_BIOMASS_RATIO(10,55,100),
     MATURITY(1, 500),

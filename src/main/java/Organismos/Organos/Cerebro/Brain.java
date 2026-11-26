@@ -8,7 +8,7 @@ import Organismos.Componentes.UtilityAI.Stimulus;
 
 import java.util.Map;
 
-public class Brain {
+public final class Brain {
     /// Atributos
     private final Map<Stimulus, Behavior> behaviors;
 

@@ -17,6 +17,8 @@ public final class Templates {
         LUCA.put(Gen.QUOTA_ENERGY, 10);
         LUCA.put(Gen.CURATION_FACTOR, 1);
 
+        LUCA.put(Gen.ARMOR,100);
+
         LUCA.put(Gen.BIRTH_BIOMASS_RATIO, 100);
         LUCA.put(Gen.MATURITY, 30);
         LUCA.put(Gen.GROW_FACTOR, 1);

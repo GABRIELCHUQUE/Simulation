@@ -59,6 +59,19 @@ public class Animal extends Lifeform {
         useEnergy(getQuota());
     }
 
+    /// Métodos de combate
+    public double getOffensiveForce() {
+        return biomass.amount()
+                * genome.getNorm(Gen.JAW_STRENGTH)
+                * getEnergyProp();
+    }
+
+    public double getDefensiveForce() {
+        return biomass.amount()
+                * getHealthProp()
+                * getEnergyProp();
+    }
+
     /// Métodos de movimiento
 
     /// Métodos energéticos
@@ -95,6 +108,10 @@ public class Animal extends Lifeform {
 
     public double getStomachProp() {
         return stomach.getUsedCapacity();
+    }
+
+    public double getHealthProp() {
+        return health / genome.get(Gen.MAX_HEALTH);
     }
 
     public int getGen(Gen gen) {

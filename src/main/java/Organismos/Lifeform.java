@@ -152,8 +152,9 @@ public abstract class Lifeform {
     }
 
     /// Métodos de salud y crecimiento
-    protected double receiveDamage(double amount) {
+    public double receiveDamage(double amount) {
         if (amount <= 0) return amount;
+        amount = amount * genome.getNorm(Gen.ARMOR) / 100;
         health = Math.max(0, health - amount);
         return amount;
     }
