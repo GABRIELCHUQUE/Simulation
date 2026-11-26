@@ -1,9 +1,11 @@
-package Organismos.Componentes.Genetica;
+package Organismos.Componentes;
+
+import Organismos.Componentes.Genetica.Gen;
 
 import java.util.HashMap;
 import java.util.Map;
 
-public final class GenesTemplates {
+public final class Templates {
     public static Map<Gen,Integer> lucaTemplate() {
         Map<Gen,Integer> LUCA = new HashMap<>();
         LUCA.put(Gen.MAX_BIOMASS, 20);
@@ -36,16 +38,24 @@ public final class GenesTemplates {
         animalGenes.put(Gen.MAX_ENERGY, 50);
         animalGenes.put(Gen.MAX_BIOMASS, 30);
         animalGenes.put(Gen.MAX_AWAKE_TIME, 10);
+        animalGenes.put(Gen.REPRODUCTION_COOLDOWN,50);
         animalGenes.put(Gen.DIGESTION_COST, 2);
         animalGenes.put(Gen.DIGESTION_RATE, 20);
         animalGenes.put(Gen.STOMACH_BIOMASS, 20);
 
         animalGenes.put(Gen.DIET, 500);
         animalGenes.put(Gen.JAW_STRENGTH, 15);
-        animalGenes.put(Gen.VISION_RANGE, 4);
+        animalGenes.put(Gen.VISION_RADIUS, 4);
         animalGenes.put(Gen.MOVEMENT_POINTS, 1);
+
+        animalGenes.put(Gen.REPRODUCTION_NEED,400);
+        animalGenes.put(Gen.DO_NOTHING_NEED,200);
+        animalGenes.put(Gen.REACT_TO_P_NEED,100);
+        animalGenes.put(Gen.REACT_TO_A_NEED,100);
         return animalGenes;
     }
+
+
 }
 
 

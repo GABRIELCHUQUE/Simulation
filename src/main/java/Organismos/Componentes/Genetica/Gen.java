@@ -25,8 +25,10 @@ public enum Gen {
     QUOTA_WATER(1, 10),
 
     /// Genes animales
-    VISION_RANGE(10,200,10),
-    MOVEMENT_POINTS(1,5),
+    VISION_RADIUS(20,300,20),
+    MOVEMENT_POINTS(20,100,20),
+
+    REPRODUCTION_COOLDOWN(50,400,10),
 
     MAX_AWAKE_TIME(2,35),
 
@@ -35,7 +37,13 @@ public enum Gen {
     STOMACH_BIOMASS(10,85,100),
 
     DIET(1,1000,100),
-    JAW_STRENGTH(10,300,10);
+    JAW_STRENGTH(10,300,10),
+
+    /// Genes de respuesta
+    REPRODUCTION_NEED(1,1000),
+    DO_NOTHING_NEED(1,1000),
+    REACT_TO_P_NEED(1,1000),
+    REACT_TO_A_NEED(1,1000);
 
     private final int min;
     private final int max;

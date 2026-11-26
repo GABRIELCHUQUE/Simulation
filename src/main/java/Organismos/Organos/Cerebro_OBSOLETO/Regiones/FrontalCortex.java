@@ -1,6 +1,4 @@
-package Organismos.Organos.Cerebro.Regiones;
-
-import Organismos.Otros.Decision;
+package Organismos.Organos.Cerebro_OBSOLETO.Regiones;
 
 /**Región del cerebro encargada de la toma de decisiones.*/
 public final class FrontalCortex {

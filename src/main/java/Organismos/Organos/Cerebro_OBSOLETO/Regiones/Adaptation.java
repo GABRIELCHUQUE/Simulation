@@ -1,4 +1,4 @@
-package Organismos.Organos.Cerebro.Regiones;
+package Organismos.Organos.Cerebro_OBSOLETO.Regiones;
 
 public final class Adaptation {
     /// Atributos

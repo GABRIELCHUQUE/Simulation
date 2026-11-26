@@ -1,4 +1,4 @@
-package Organismos.Organos.Cerebro.Regiones;
+package Organismos.Organos.Cerebro_OBSOLETO.Regiones;
 
 /**Región del cerebro encargada de las necesidades del animal.*/
 public final class Hypothalamus {

@@ -1,4 +1,4 @@
-package Organismos.Organos.Cerebro.Regiones;
+package Organismos.Organos.Cerebro_OBSOLETO.Regiones;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;

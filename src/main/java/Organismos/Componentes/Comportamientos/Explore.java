@@ -1,7 +1,6 @@
-package Organismos.Organos.Cerebro.Comportamiento.Comportamientos;
+package Organismos.Componentes.Comportamientos;
 
 import Mundo.Fisico.World;
-import Organismos.Animal;
 
 public class Explore implements Behavior{
     @Override

@@ -7,10 +7,10 @@ import java.util.Set;
 
 public final class Stomach {
     /// Atributos
-    private Set<Biomass> content;
+    private final Set<Biomass> content;
 
     private double total;
-    private double capacity;
+    private final double capacity;
     private final double digestionRate;
 
     /// Constructor

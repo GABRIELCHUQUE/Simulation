@@ -9,7 +9,7 @@ import Estructuras.Plantas.RootSystem;
 
 import Mundo.Fisico.Tile;
 import Organismos.Componentes.Genetica.Gen;
-import Organismos.Componentes.Genetica.GenesTemplates;
+import Organismos.Componentes.Templates;
 import Organismos.Componentes.Biomass;
 import Organismos.Componentes.Genetica.Genome;
 
@@ -25,7 +25,7 @@ public class Plant extends Lifeform {
 
     /// Constructors
     public Plant() {
-        super(new Genome(GenesTemplates.plantTemplate()));
+        super(new Genome(Templates.plantTemplate()));
         this.rootSystem = new RootSystem();
         this.state = new DayState();
         this.reproduction = new Fragmentation();

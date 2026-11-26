@@ -1,74 +1,237 @@
 package Organismos;
 
-import Algoritmos.Randomizer;
-import Organismos.Componentes.Genetica.Gen;
-import Organismos.Componentes.Genetica.GenesTemplates;
 import Mundo.Fisico.Tile;
 import Mundo.Fisico.World;
-import Organismos.Componentes.Biomass;
+import Organismos.Componentes.Comportamientos.Behavior;
+import Organismos.Componentes.Genetica.Gen;
 import Organismos.Componentes.Genetica.Genome;
-import Organismos.Organos.Cerebro.Comportamiento.Comportamientos.Behavior;
-import Organismos.Organos.Cerebro.Comportamiento.Stimuli;
-import Organismos.Organos.Cerebro.Comportamiento.Stimulus;
-import Organismos.Organos.Cerebro.Comportamiento.StimulusInfo;
-import Organismos.Organos.Cerebro.Regiones.Thalamus;
-import Organismos.Organos.Stomach;
+import Organismos.Componentes.UtilityAI.Stimulus;
 import Organismos.Organos.Cerebro.Brain;
+import Organismos.Organos.Stomach;
 
-import java.util.List;
 import java.util.Map;
 
 public class Animal extends Lifeform {
     /// Atributos
-    private int cooldown;
-    private int awakeTime;
-    private Boolean sex;
-
-    private final Brain brain;
     private final Stomach stomach;
+    private final Brain brain;
 
-    private Tile[] myArea;
+    private final Boolean sex;
+
+    private int awakeTime;
+    private int reproductionCooldown;
 
     /// Constructor
-    public Animal(Genome genome, Map<Stimulus, StimulusInfo> stimuli) {
+    public Animal(Genome genome, Map<Stimulus, Behavior> behaviors) {
         super(genome);
-        this.awakeTime = 0;
-        this.sex = null;
-        this.brain = new Brain(new Thalamus(stimuli));
         this.stomach = new Stomach(genome.stomachCapacity(),
-                genome.get(Gen.DIGESTION_RATE));
-        this.myArea = null;
-    }
-
-    public Animal() {
-        this(new Genome(GenesTemplates.animalTemplate()),
-                Stimuli.animalStimuli());
+            genome.get(Gen.DIGESTION_RATE));
+        this.brain = new Brain(behaviors);
+        this.sex = null;
+        this.awakeTime = 0;
+        this.reproductionCooldown = 0;
     }
 
     /// Ciclo de vida
     @Override
     public void turn() {
-        addEnergy(stomach.process()); metabolism();
+        addEnergy(stomach.process());
+        reduceReproductionCooldown();
 
-        int vision = genome.get(Gen.VISION_RANGE);
-
-        /// Información del turno
         World world = World.getWorld();
-        Tile location = world.getTile(this);
 
-        for (int i = 0; i < genome.get(Gen.MOVEMENT_POINTS); i++) {
-            if (myArea == null) myArea = brain.nearbyTiles
-                    (world,location,vision);
-            List<Lifeform> lifeforms = brain.nearbyLifeforms(myArea);
-            execute(brain.selectBehavior(world,myArea,lifeforms),lifeforms);
+        for (int i = 0; i < getMovementPoints(); i++) {
+            Tile[] area = brain.myContext(world,
+                    world.getTile(this),getVisionRadius());
+
+            brain.updateLifeforms(area);
+            Behavior behavior = brain.getBehavior(this);
+            execute(behavior,area);
         }
-
-        if (health < genome.get(Gen.MAX_HEALTH)) curation();
     }
 
-    private void execute(Behavior behavior, List<Lifeform> lifeforms) {
-        behavior.execute
-                (this,lifeforms);
+    private void execute(Behavior behavior, Tile[] area) {
+        behavior.execute(area,this);
+    }
+
+    @Override
+    protected void metabolism() {
+        useEnergy(getQuota());
+    }
+
+    /// Métodos de movimiento
+
+    /// Métodos energéticos
+    public void advanceAwakeTime() {
+        awakeTime++;
+    }
+
+    /// Métodos reproductivos
+    public void endReproduction() {
+        reproduction();
+    }
+
+    @Override
+    protected void reproduction() {
+        reproductionCooldown = genome.get(Gen.REPRODUCTION_COOLDOWN);
+    }
+
+    public void reduceReproductionCooldown() {
+        reproductionCooldown = Math.max(0,reproductionCooldown - 1);
+    }
+
+    /// Métodos de consulta
+    public boolean canReproduce() {
+        return !isGrowing() && reproductionCooldown == 0;
+    }
+
+    public double getAwakeTimeProp() {
+        return (double) awakeTime / genome.get(Gen.MAX_AWAKE_TIME);
+    }
+
+    public double getEnergyProp() {
+        return energy / genome.get(Gen.MAX_ENERGY);
+    }
+
+    public double getStomachProp() {
+        return stomach.getUsedCapacity();
+    }
+
+    public int getGen(Gen gen) {
+        return genome.get(gen);
+    }
+
+    private int getMovementPoints() {
+        return (int) genome.getNorm(Gen.MOVEMENT_POINTS);
+    }
+
+    private int getVisionRadius() {
+        return (int) genome.getNorm(Gen.VISION_RADIUS);
+    }
+
+    /// Otros
+    @Override
+    public boolean caOccupy(Tile tile) {
+        if (tile == null) return false;
+        if (tile.getTypeofTerrain().isWater()) return false;
+        return tile.getSurface() == null;
+    }
+
+    @Override
+    public void attachToWorld(Tile tile) {
+        tile.setSurface(this);
+    }
+
+    @Override
+    public String toString() {
+        double diet = genome.getNorm(Gen.DIET);
+        if (diet > 7.5) return "C";
+        if (diet > 2.5) return "O";
+        return "H";
+    }
+
+    /* METODOS NO USADOS CON UTILIDAD
+    public class Animal extends Lifeform {
+    /// Atributos
+
+    private static final int[][] DIRECTIONS = {
+            {-1,-1},{-1,0},{-1,1},{0,-1},{0,1},{1,-1},{1,0},{1,1}
+    };
+
+    private static final class SearchNode {
+        final int row, col, cost, estimate;
+        SearchNode(int row, int col, int cost, int estimate) {
+            this.row = row; this.col = col; this.cost = cost; this.estimate = estimate;
+        }
+    }
+
+    public boolean moveToward(WorldContext world, Tile from, Tile target) {
+        if (world == null || from == null || target == null || from == target) return false;
+        int rows = world.getRows(), cols = world.getCols();
+        int[][] bestCost = new int[rows][cols];
+        Tile[][] firstStep = new Tile[rows][cols];
+        for (int[] row : bestCost) Arrays.fill(row, Integer.MAX_VALUE);
+
+        PriorityQueue<SearchNode> open = new PriorityQueue<>(Comparator
+                .comparingInt((SearchNode n) -> n.estimate)
+                .thenComparingInt(n -> n.cost));
+        bestCost[from.getRow()][from.getCol()] = 0;
+        open.add(new SearchNode(from.getRow(), from.getCol(), 0, heuristic(from, target)));
+
+        while (!open.isEmpty()) {
+            SearchNode current = open.poll();
+            if (current.cost != bestCost[current.row][current.col]) continue;
+            Tile currentTile = world.getTile(current.row, current.col);
+            if (currentTile != from && distance(currentTile, target) <= 1)
+                return world.moveLifeform(from.getSurface(), from,
+                        firstStep[current.row][current.col]);
+
+            for (int[] direction : DIRECTIONS) {
+                int row = current.row + direction[0];
+                int col = current.col + direction[1];
+                if (!world.exists(row, col)) continue;
+                Tile next = world.getTile(row, col);
+                if (next.getTypeofTerrain() != Terrain.EARTH) continue;
+                if (next.getSurface() != null && next != target) continue;
+                if (next == target && next.getSurface() != null) continue;
+
+                int candidateCost = current.cost + 1;
+                if (candidateCost >= bestCost[row][col]) continue;
+                bestCost[row][col] = candidateCost;
+                firstStep[row][col] = currentTile == from ? next : firstStep[current.row][current.col];
+                open.add(new SearchNode(row, col, candidateCost,
+                        candidateCost + heuristic(next, target)));
+            }
+        }
+        return false;
+    }
+
+    private int heuristic(Tile from, Tile target) { return distance(from, target); }
+    private int distance(Tile a, Tile b) {
+        return Math.max(Math.abs(a.getRow() - b.getRow()), Math.abs(a.getCol() - b.getCol()));
+    }
+
+    public boolean moveAway(WorldContext world, Tile from, Tile threat) {
+        if (world == null || from == null) return false;
+        Tile best = null;
+        int bestDistance = -1;
+        for (Tile tile : world.getNeighborTiles(from.getRow(), from.getCol(), 1)) {
+            if (tile == from || tile.getSurface() != null || tile.getTypeofTerrain() != Terrain.EARTH) continue;
+            int distance = threat == null ? 0 : distance(tile, threat);
+            if (distance > bestDistance) { bestDistance = distance; best = tile; }
+        }
+        return move(world, from, best);
+    }
+
+    public boolean moveRandom(WorldContext world, Tile from) {
+        if (world == null || from == null) return false;
+        List<Tile> candidates = new ArrayList<>();
+        for (Tile tile : world.getNeighborTiles(from.getRow(), from.getCol(), 1))
+            if (tile != from && tile.getSurface() == null && tile.getTypeofTerrain() == Terrain.EARTH)
+                candidates.add(tile);
+        if (candidates.isEmpty()) return false;
+        Collections.shuffle(candidates, world.getRandom());
+        return move(world, from, candidates.get(0));
+    }
+
+    public boolean moveRandomAvoid(WorldContext world, Tile from, int dangerRow, int dangerCol, int radius) {
+        if (world == null || from == null) return false;
+        List<Tile> safe = new ArrayList<>(), all = new ArrayList<>();
+        for (Tile tile : world.getNeighborTiles(from.getRow(), from.getCol(), 1)) {
+            if (tile == from || tile.getSurface() != null || tile.getTypeofTerrain() != Terrain.EARTH) continue;
+            all.add(tile);
+            int distance = Math.max(Math.abs(tile.getRow() - dangerRow), Math.abs(tile.getCol() - dangerCol));
+            if (distance > radius) safe.add(tile);
+        }
+        List<Tile> options = safe.isEmpty() ? all : safe;
+        if (options.isEmpty()) return false;
+        Collections.shuffle(options, world.getRandom());
+        return move(world, from, options.get(0));
+    }
+
+    private boolean move(WorldContext world, Tile from, Tile next) {
+        if (next == null || next == from || from.getSurface() == null) return false;
+        return world.moveLifeform(from.getSurface(), from, next);
     }
 
     /// Métodos de alimentación
@@ -134,68 +297,9 @@ public class Animal extends Lifeform {
             }
         }
     }
-
-    /// Métodos metabolicos
-    @Override
-    protected void metabolism() {
-        useEnergy(getQuota());
-
-        brain.updateNeeds(genome,energy,
-                stomach.getUsedCapacity(),awakeTime);
-    }
-
-    /// Métodos reproductivos
-    @Override
-    protected void reproduction() {
-
-    }
-
-    private boolean canReproduce() {
-        return !isGrowing() && hasEnergy(genome.get(Gen.MAX_ENERGY)*0.65);
-    }
-
-    /// Getters
-    private int getVisionRange() {
-        return genome.get(Gen.VISION_RANGE);
-    }
-
-    // Métodos energéticos
-    public void progressAwakeTime() {
-        awakeTime++;
-    }
-
-    // Métodos reproductivos
-
-    // Métodos de movimiento
-
-    // Métodos de consulta
+}
 
 
-    /// Otros
-    @Override
-    public boolean caOccupy(Tile tile) {
-        if (tile == null) return false;
-        if (tile.getTypeofTerrain().isWater()) return false;
-        return tile.getSurface() == null;
-    }
 
-    @Override
-    public void attachToWorld(Tile tile) {
-        tile.setSurface(this);
-    }
-
-    @Override
-    public String toString() {
-        double diet = genome.getNorm(Gen.DIET);
-        if (diet > 7.5) return "C";
-        if (diet > 2.5) return "O";
-        return "H";
-    }
-
-    @Override
-    public String getStatus() {
-        return super.getStatus() +
-            String.format(" | Hambre %.0f Sueño %.0f",
-                brain.getHunger(),brain.getSleep());
-    }
+    * */
 }

@@ -1,7 +1,6 @@
 package Mundo.Poblacion;
 
 import Algoritmos.Randomizer;
-import Organismos.Animal;
 import Organismos.Componentes.Biomass;
 import Organismos.Lifeform;
 

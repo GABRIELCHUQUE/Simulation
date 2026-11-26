@@ -1,4 +1,4 @@
-package Organismos.Organos.Cerebro.Comportamiento.Comportamientos;
+package Organismos.Componentes.Comportamientos;
 
 import Mundo.Fisico.World;
 
