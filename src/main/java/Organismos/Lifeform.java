@@ -20,7 +20,7 @@ public abstract class Lifeform {
     protected Biomass reserve;
     protected Biomass biomass;
 
-    private int reproductionCooldown;
+    protected int reproductionCooldown;
     private int growthProgress;
     private int age;
 
@@ -54,7 +54,7 @@ public abstract class Lifeform {
 
     protected abstract void metabolism();
 
-    public boolean isDead() {
+    protected boolean isDead() {
         return health <= 0.0;
     }
 
@@ -215,6 +215,14 @@ public abstract class Lifeform {
 
     public Genome replicateGenes() {
         return genome.replicate();
+    }
+
+    public boolean canReproduce() {
+        return !isGrowing() && reproductionCooldown == 0;
+    }
+
+    protected void reduceReproductionCooldown() {
+        reproductionCooldown = Math.max(0, reproductionCooldown - 1);
     }
 
     /// Otros

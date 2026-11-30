@@ -1,8 +1,7 @@
 package Organismos;
 
-import Organismos.Vegetal.Estados.DayState;
-import Organismos.Vegetal.Estados.NightState;
-import Organismos.Vegetal.Estados.PlantState;
+import Organismos.Componentes.Estados.LifeformsStates;
+import Organismos.Componentes.Estados.Plantas.PlantState;
 import Organismos.Vegetal.Reproduccion.Fragmentation;
 import Organismos.Vegetal.Reproduccion.ReproducePlStrategy;
 import Estructuras.Plantas.RootSystem;
@@ -14,10 +13,6 @@ import Organismos.Componentes.Biomass;
 import Organismos.Componentes.Genetica.Genome;
 
 public class Plant extends Lifeform {
-    /// Estatico
-    public static final PlantState DAY_STATE = new DayState();
-    public static final PlantState NIGHT_STATE = new NightState();
-
     /// Atributos
     private final ReproducePlStrategy reproduction;
     private final RootSystem rootSystem;
@@ -27,7 +22,7 @@ public class Plant extends Lifeform {
     public Plant() {
         super(new Genome(Templates.plantTemplate()));
         this.rootSystem = new RootSystem();
-        this.state = new DayState();
+        this.state = LifeformsStates.PLANT_IN_DAY;
         this.reproduction = new Fragmentation();
     }
 
@@ -37,30 +32,43 @@ public class Plant extends Lifeform {
         this.biomass = biomass;
         this.reproduction = new Fragmentation();
         this.rootSystem = rootSystem;
-        this.state = new DayState();
+        this.state = LifeformsStates.PLANT_IN_DAY;
     }
 
     /// Turno
     @Override
     public void turn() {
+        state.turn(this);
+    }
+
+    public boolean executeTurn() {
+        if (isDead()) return true;
+        reduceReproductionCooldown();
+
         rootSystem.updateSystem();
 
         photosynthesis(); metabolism();
 
-        if (health < genome.get(Gen.MAX_HEALTH)) curation();
-        if ((isGrowing()) && (energy / genome.get(Gen.MAX_ENERGY) > 0.9)) grow();
+        if (isDead()) return true;
+        if (health < genome.get(Gen.MAX_HEALTH) && energy >= genome.get(Gen.MAX_ENERGY) * 0.75) curation();
+        if (isGrowing() && energy / Math.max(1.0, genome.get(Gen.MAX_ENERGY)) > 0.6) grow();
 
-        if (hasEnergy(genome.get(Gen.MAX_ENERGY))) {
-            double budget = (energy + reserve.energy())/10.0;
-            budget -= useReserve(rootSystem.growRoots(budget));
-
-            if (rootSystem.getIntegrity() > 80)
-                useReserve(rootSystem.takeRoots(budget,
-                        genome.get(Gen.RESISTANCE_WATER)));
+        if (hasEnergy(1.0)) {
+            double budget = Math.min(2.0, (energy + reserve.energy()) / 10.0);
+            int repairedRoots = rootSystem.growRoots(budget);
+            if (repairedRoots > 0) {
+                useEnergy(repairedRoots);
+                budget = Math.max(0.0, budget - repairedRoots);
+            }
+            if (!isDead() && rootSystem.getIntegrity() > 80 && budget >= 1.0) {
+                int newRoots = rootSystem.takeRoots(budget, genome.get(Gen.RESISTANCE_WATER));
+                if (newRoots > 0) useEnergy(newRoots);
+            }
         }
 
-        if (hasEnergy(genome.get(Gen.MAX_ENERGY) * 2))
-            reproduction();
+        if (isDead()) return true;
+        if (canReproduce()) reproduction();
+        return false;
     }
 
     /// Métodos vegetales
@@ -92,8 +100,7 @@ public class Plant extends Lifeform {
     }
 
     /// Métodos metabólicos
-    @Override
-    protected void metabolism() {
+    public void metabolism() {
         state.metabolism(this);
     }
 
@@ -107,6 +114,13 @@ public class Plant extends Lifeform {
     @Override
     protected void reproduction() {
         reproduction.reproduction(this);
+        reproductionCooldown = genome.get(Gen.REPRODUCTION_COOLDOWN);
+    }
+
+    @Override
+    public boolean canReproduce() {
+        return super.canReproduce() &&
+                (rootSystem.size() >= 4 && energy >= genome.get(Gen.MAX_ENERGY) * 0.75);
     }
 
     public RootSystem getRootSystem() {

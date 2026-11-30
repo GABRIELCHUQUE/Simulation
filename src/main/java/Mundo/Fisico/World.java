@@ -44,13 +44,6 @@ public class World {
         cycle.updateLightLevel(); environmentalEffects();
 
         for (Lifeform lifeform : popManager.snapshot()) {
-            if (lifeform.isDead()) {
-                corpsesManager.decompose(lifeform);
-                if (corpsesManager.decomposed(lifeform))
-                    popManager.unregister(lifeform);
-                continue;
-            }
-
             lifeform.turn();
             if (cycle.isEndOfDay()) lifeform.growOld();
         }
@@ -99,6 +92,14 @@ public class World {
 
     public WorldMap getMap() {
         return map;
+    }
+
+    public PopulationManager getPopManager() {
+        return popManager;
+    }
+
+    public CorpsesManager getCorpsesManager() {
+        return corpsesManager;
     }
 
     /// Otros

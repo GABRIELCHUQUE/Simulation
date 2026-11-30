@@ -19,6 +19,7 @@ public final class Templates {
 
         LUCA.put(Gen.ARMOR,100);
 
+        LUCA.put(Gen.REPRODUCTION_COOLDOWN,50);
         LUCA.put(Gen.BIRTH_BIOMASS_RATIO, 100);
         LUCA.put(Gen.MATURITY, 30);
         LUCA.put(Gen.GROW_FACTOR, 1);
@@ -40,7 +41,6 @@ public final class Templates {
         animalGenes.put(Gen.MAX_ENERGY, 50);
         animalGenes.put(Gen.MAX_BIOMASS, 30);
         animalGenes.put(Gen.MAX_AWAKE_TIME, 10);
-        animalGenes.put(Gen.REPRODUCTION_COOLDOWN,50);
         animalGenes.put(Gen.DIGESTION_COST, 2);
         animalGenes.put(Gen.DIGESTION_RATE, 20);
         animalGenes.put(Gen.STOMACH_BIOMASS, 20);

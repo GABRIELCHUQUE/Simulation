@@ -17,7 +17,6 @@ public class Animal extends Lifeform {
     private final Brain brain;
 
     private final Boolean sex;
-
     private int awakeTime;
 
 
@@ -89,11 +88,8 @@ public class Animal extends Lifeform {
         reproductionCooldown = genome.get(Gen.REPRODUCTION_COOLDOWN);
     }
 
-    public void reduceReproductionCooldown() {
-        reproductionCooldown = Math.max(0,reproductionCooldown - 1);
-    }
-
     /// Métodos de consulta
+    @Override
     public boolean canReproduce() {
         return !isGrowing() && reproductionCooldown == 0;
     }
