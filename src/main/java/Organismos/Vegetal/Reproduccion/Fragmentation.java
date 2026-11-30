@@ -16,9 +16,9 @@ import java.util.Set;
 
 public class Fragmentation implements ReproducePlStrategy {
     @Override
-    public void reproduction(Plant plant) {
+    public boolean reproduction(Plant plant) {
         RootSystem rootSystem = fragmentBranch(plant.getRootSystem());
-        if (rootSystem == null) return;
+        if (rootSystem == null) return false;
 
         Genome genome = plant.replicateGenes();
 
@@ -31,6 +31,8 @@ public class Fragmentation implements ReproducePlStrategy {
         Tile tile = rootSystem.getLocation();
         World.getWorld().insertLifeform(descendant,
                 tile.getRow(),tile.getCol());
+
+        return true;
     }
 
     /// Métodos de fragmentación

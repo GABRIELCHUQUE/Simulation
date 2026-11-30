@@ -57,13 +57,19 @@ public class WorldMap {
 
     /// Métodos avanzados
     public Tile[] getNeighborTiles(int row, int col, int radius) {
-        List<Tile> result = new ArrayList<>();
-        for (int r = row - radius; r <= row + radius; r++)
-            for (int c = col - radius; c <= col + radius; c++) {
-                Tile tile = getTile(r, c);
-                if (tile != null) result.add(tile);
-            }
-        return result.toArray(new Tile[0]);
+        int minRow = Math.max(0, row - radius);
+        int maxRow = Math.min(getRows() - 1, row + radius);
+        int minCol = Math.max(0, col - radius);
+        int maxCol = Math.min(getCols() - 1, col + radius);
+
+        Tile[] result = new Tile[(maxRow - minRow + 1)
+                * (maxCol - minCol + 1)];
+        int index = 0;
+
+        for (int r = minRow; r <= maxRow; r++)
+            for (int c = minCol; c <= maxCol; c++)
+                result[index++] = tiles[r][c];
+        return result;
     }
 
     /// Métodos básicos

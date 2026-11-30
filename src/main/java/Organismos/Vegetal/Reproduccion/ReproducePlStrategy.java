@@ -2,6 +2,7 @@ package Organismos.Vegetal.Reproduccion;
 
 import Organismos.Plant;
 
+/** Estrategia de reproducción vegetal. Devuelve true cuando nació una planta. */
 public interface ReproducePlStrategy {
-    void reproduction(Plant plant);
+    boolean reproduction(Plant plant);
 }

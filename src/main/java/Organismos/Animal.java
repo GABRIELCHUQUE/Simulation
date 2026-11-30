@@ -19,7 +19,7 @@ public class Animal extends Lifeform {
     private final Boolean sex;
 
     private int awakeTime;
-    private int reproductionCooldown;
+
 
     /// Constructor
     public Animal(Genome genome, Map<Stimulus, Behavior> behaviors) {
@@ -100,10 +100,6 @@ public class Animal extends Lifeform {
 
     public double getAwakeTimeProp() {
         return (double) awakeTime / genome.get(Gen.MAX_AWAKE_TIME);
-    }
-
-    public double getEnergyProp() {
-        return energy / genome.get(Gen.MAX_ENERGY);
     }
 
     public double getStomachProp() {

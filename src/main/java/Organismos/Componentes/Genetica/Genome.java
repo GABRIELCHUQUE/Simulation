@@ -14,16 +14,24 @@ public final class Genome {
 
     /// Constructor
     public Genome(Map<Gen, Integer> genes) {
-        this.genes = genes;
+        if (genes == null || genes.isEmpty()) throw new IllegalArgumentException("El genoma no puede estar vacío");
+        this.genes = new HashMap<>();
+        for (Map.Entry<Gen, Integer> entry : genes.entrySet()) {
+            if (entry.getKey() == null || entry.getValue() == null) {
+                throw new IllegalArgumentException("El genoma contiene una entrada nula");
+            }
+            this.genes.put(entry.getKey(), entry.getKey().clamp(entry.getValue()));
+        }
     }
 
     /// Métodos
     public int get(Gen gen) {
-        return genes.get(gen);
+        Integer value = genes.get(gen);
+        return value == null ? gen.defaultValue() : value;
     }
 
     public double getNorm(Gen gen) {
-        return gen.normalize(genes.get(gen));
+        return gen.normalize(get(gen));
     }
 
     public Genome replicate() {
@@ -58,19 +66,15 @@ public final class Genome {
 
     /// Espécificos
     public double stomachCapacity() {
-        return genes.get(Gen.MAX_BIOMASS)
-                * getNorm(Gen.MIN_BIOMASS)
-                * getNorm(Gen.STOMACH_BIOMASS);
+        // La capacidad digestiva no debe volver a multiplicarse por la biomasa mínima.
+        return Math.max(1.0, genes.get(Gen.MAX_BIOMASS) * getNorm(Gen.STOMACH_BIOMASS));
     }
 
     public Biomass birthBiomass(Lifeform lifeform) {
-        Biomass biomass = new Biomass(genes.get(Gen.MAX_BIOMASS)
-                * genes.get(Gen.BIRTH_BIOMASS_RATIO),
-                genes.get(Gen.BIOMASS_DENSITY));
-
-        lifeform.useReserve(biomass.energy());
-
-        return biomass;
+        double density = Math.max(0.01, getNorm(Gen.BIOMASS_DENSITY));
+        double desiredAmount = genes.get(Gen.MAX_BIOMASS) * getNorm(Gen.BIRTH_BIOMASS_RATIO);
+        double paidEnergy = lifeform.useReserve(desiredAmount * density);
+        return new Biomass(Math.min(desiredAmount, paidEnergy / density), density);
     }
 
     public int birthEnergy(Lifeform lifeform) {

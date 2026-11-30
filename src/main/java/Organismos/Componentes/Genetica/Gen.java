@@ -17,7 +17,7 @@ public enum Gen {
     /// Genes de crecimiento
     BIRTH_BIOMASS_RATIO(10,55,100),
     MATURITY(1, 500),
-    GROW_FACTOR(1, 10),
+    GROW_FACTOR(10, 200,10),
     OLD_AGE_START(1, 1000),
 
     /// Genes vegetales
@@ -59,6 +59,11 @@ public enum Gen {
         this.min = min;
         this.max = max;
         this.divisor = (byte) divisor;
+    }
+
+    /** Valor mínimo empleado cuando una especie no utiliza un gen de otra familia. */
+    public int defaultValue() {
+        return min;
     }
 
     public double normalize(int value) {

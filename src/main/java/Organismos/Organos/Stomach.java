@@ -2,12 +2,13 @@ package Organismos.Organos;
 
 import Organismos.Componentes.Biomass;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 
+/** Almacén digestivo con capacidad limitada y digestión progresiva. */
 public final class Stomach {
     /// Atributos
-    private final Set<Biomass> content;
+    private final List<Biomass> content = new ArrayList<>();
 
     private double total;
     private final double capacity;
@@ -15,39 +16,45 @@ public final class Stomach {
 
     /// Constructor
     public Stomach(double capacity, double digestionRate) {
-        this.content = new HashSet<>();
         this.total = 0;
         this.capacity = capacity;
         this.digestionRate = digestionRate;
     }
 
     /// Métodos
+    /** Digestion devuelve la energía liberada durante este turno. */
     public double process() {
-        if (content.isEmpty()) return 0;
-
-        double total = 0;
-        double toDigest = digestionRate;
-
-        while (toDigest > 0 && !content.isEmpty()) {
-            Biomass selected = content.iterator().next();
-
-            Biomass digested = selected.extract(toDigest);
-            if (selected.amount() <= 0) content.remove(selected);
-            this.total -= digested.amount();
+        double toDigest = digestionRate; double releasedEnergy = 0;
+        for (int index = 0; index < content.size() && toDigest > 1.0e-9;) {
+            Biomass portion = content.get(index);
+            Biomass digested = portion.extract(toDigest);
+            releasedEnergy += digested.energy();
+            total = Math.max(0.0, total - digested.amount());
             toDigest -= digested.amount();
-
-            total += digested.energy();
-        }
-
-        return total;
+            if (portion.amount() <= 1.0e-9) content.remove(index);
+            else index++;
+        } return releasedEnergy;
     }
 
-    public void ingest(Biomass biomass) {
-        content.add(biomass);
-        total += biomass.amount();
+    /** Añade como máximo el espacio disponible y devuelve la biomasa aceptada. */
+    public double ingest(Biomass biomass) {
+        if (biomass == null || biomass.amount() <= 0) return 0;
+        double accepted = Math.min(getRemainingCapacity(), biomass.amount());
+        if (accepted <= 0) return 0;
+        content.add(biomass.extract(accepted));
+        total += accepted;
+        return accepted;
     }
 
     public double getUsedCapacity() {
-        return total / capacity;
+        return Math.max(0.0, Math.min(1.0, total / capacity));
+    }
+
+    public double getRemainingCapacity() {
+        return Math.max(0.0, capacity - total);
+    }
+
+    public boolean isEmpty() {
+        return total <= 1.0e-9;
     }
 }

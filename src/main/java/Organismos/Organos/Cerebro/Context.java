@@ -9,6 +9,7 @@ import Organismos.Plant;
 import java.util.HashSet;
 import java.util.Set;
 
+/** Información local que el animal puede utilizar durante una decisión. */
 public final class Context {
     /// Atributos
     private Tile[] area;
