@@ -5,23 +5,24 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+/** Fuente aleatoria centralizada para facilitar simulaciones reproducibles. */
 public class Randomizer {
     public static final Random RANDOM = new Random();
 
+    private Randomizer() { }
+
     public static <T> T choose(Set<T> set) {
-        return choose(new ArrayList<>(set));
+        return set == null ? null : choose(new ArrayList<>(set));
     }
 
     public static <T> T choose(List<T> list) {
         if (list == null || list.isEmpty()) return null;
-        int i = (int) (Math.random() * list.size());
-        return list.get(i);
+        return list.get(RANDOM.nextInt(list.size()));
     }
 
     public static Object choose(Object[] array) {
-        if (array.length == 0) return 0;
-        int i = (int) (Math.random() * array.length);
-        return array[i];
+        if (array == null || array.length == 0) return null;
+        return array[RANDOM.nextInt(array.length)];
     }
 
     public static boolean probability(int p) {
@@ -29,6 +30,8 @@ public class Randomizer {
     }
 
     public static boolean probability(double p) {
+        if (p <= 0) return false;
+        if (p >= 1) return true;
         double n = Math.random();
         return n <= p;
     }

@@ -1,5 +1,8 @@
 package Mundo.Fisico;
 
+import Algoritmos.Randomizer;
+import Mundo.Configuracion.Parameters;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,20 +19,40 @@ public class WorldMap {
         for (int row = 0; row < rows; row++)
             for (int col = 0; col < cols; col++)
                 tiles[row][col] = new Tile(Terrain.EARTH, row, col);
+
+        generateWaterPatches();
     }
 
-    /// Métodos de generación
-    public void idk(int rows, int cols) {
-        /*
-        int total = rows * cols;
-        int waterCount = total > 1 ? Math.max(1, total / SimulationParameters.World.WATER_TILES_DIVISOR) : 0;
-        List<Tile> candidates = new ArrayList<>(total);
-        for (Tile[] row : tiles) Collections.addAll(candidates, row);
-        Collections.shuffle(candidates, random);
-        for (int i = 0; i < Math.min(waterCount, Math.max(0, candidates.size() - 1)); i++)
-            candidates.get(i).setTypeofTerrain(Terrain.SHALLOW_WATER);
+    /** Genera pequeñas lagunas agrupadas usando el porcentaje configurado.
+     * Se limita el agua para conservar suficiente terreno habitable.*/
+    private void generateWaterPatches() {
+        int total = tiles.length * tiles[0].length;
+        int divisor = Math.max(1, Parameters.WATER_TILES_DIVISOR);
+        int targetWaterTiles = Math.min(total / 10, total / divisor);
+        int waterTiles = 0;
+        int attempts = 0;
 
-         */
+        while (waterTiles < targetWaterTiles && attempts++ < targetWaterTiles * 12 + 12) {
+            int centerRow = Randomizer.nextInt(tiles.length);
+            int centerCol = Randomizer.nextInt(tiles[0].length);
+            int radius = Randomizer.randomRange(1, 2);
+
+            for (int row = centerRow - radius; row <= centerRow + radius; row++) {
+                for (int col = centerCol - radius; col <= centerCol + radius; col++) {
+                    if (waterTiles >= targetWaterTiles) return;
+                    if (row < 0 || row >= tiles.length || col < 0 || col >= tiles[0].length) continue;
+
+                    int dr = row - centerRow;
+                    int dc = col - centerCol;
+                    if (dr * dr + dc * dc > radius * radius) continue;
+                    if (Randomizer.probability(0.78)
+                            && tiles[row][col].getTypeofTerrain() == Terrain.EARTH) {
+                        tiles[row][col].setTypeofTerrain(Terrain.SHALLOW_WATER);
+                        waterTiles++;
+                    }
+                }
+            }
+        }
     }
 
     /// Métodos avanzados
@@ -54,10 +77,7 @@ public class WorldMap {
         } return count == 0 ? 0 : total / count;
     }
 
-    public Tile getTile(int row, int col) {
-        return exists(row, col) ? tiles[row][col] : null;
-    }
-
+    public Tile getTile(int row, int col) { return exists(row, col) ? tiles[row][col] : null; }
     public int getRows() { return tiles.length; }
     public int getCols() { return tiles[0].length; }
 

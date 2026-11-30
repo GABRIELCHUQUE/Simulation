@@ -2,7 +2,7 @@ package Mundo.Configuracion;
 
 /** Parámetros de simulación centralizados. Los valores conservan el balance existente. */
 public final class Parameters {
-    /// PARAMETROS AMBIENTALES
+    /// PARÁMETROS AMBIENTALES
     public static final byte PRECIPITATION_CHANCE = 15;
     public static final int RAIN_HUMIDITY_GAIN = 10;
     public static final double EVAPORATION_DIVISOR = 80.0;
@@ -11,6 +11,9 @@ public final class Parameters {
     public static final int HOURS_PER_DAY = 24;
     public static final int FULL_LIGHT = 120;
     public static final int NORMAL_LIGHT = 100;
+
+    /// GENERACIÓN DE MUNDO
+    public static final int WATER_TILES_DIVISOR = 30;
 
 
     private Parameters() { }
@@ -40,7 +43,6 @@ public final class Parameters {
     }
 
     public static final class World {
-        public static final int WATER_TILES_DIVISOR = 30;
         public static final int MINIMUM_INITIAL_PLANTS = 1;
         public static final int MINIMUM_INITIAL_HERBIVORES = 1;
         public static final int INITIAL_PLANT_LAND_DIVISOR = 3;

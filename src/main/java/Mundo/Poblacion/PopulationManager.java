@@ -36,8 +36,9 @@ public final class PopulationManager {
     }
 
     private boolean insertAt(Lifeform lifeform, Tile tile) {
-        if (lifeform.caOccupy(tile) || register.contains(lifeform)) return false;
-        lifeform.attachToWorld(tile); register.register(lifeform,tile); return true;
+        if (lifeform == null || tile == null || register.contains(lifeform)) return false;
+        if (!lifeform.caOccupy(tile)) return false;
+        lifeform.attachToWorld(tile); register.register(lifeform, tile); return true;
     }
 
     /// Métodos de locación

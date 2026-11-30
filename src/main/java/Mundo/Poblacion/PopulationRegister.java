@@ -23,15 +23,18 @@ public final class PopulationRegister {
     }
 
     public void register(Lifeform lifeform, Tile tile) {
+        if (lifeform == null || tile == null) throw new IllegalArgumentException("El organismo y la casilla son obligatorios");
+        if (locations.containsKey(lifeform)) throw new IllegalStateException("El organismo ya está registrado");
+
         int id = generateId(); lifeform.setId(id);
-        lifeforms.put(generateId(),lifeform);
+        lifeforms.put(id,lifeform);
         locations.put(lifeform,tile);
     }
 
     public Tile unregister(Lifeform lifeform) {
+        if (lifeform == null) return null;
         Tile tile = locations.remove(lifeform);
         lifeforms.remove(lifeform.getId());
-        locations.remove(lifeform);
         return tile;
     }
 

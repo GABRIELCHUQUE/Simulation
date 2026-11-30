@@ -8,6 +8,7 @@ import Organismos.Lifeform;
 
 import java.util.*;
 
+/** Orquesta el reloj, ambiente y ciclo de vida de la población. */
 public class World {
     /// Estatico
     static private World world = null;
@@ -20,6 +21,18 @@ public class World {
 
     private final PopulationManager popManager = new PopulationManager();
     private final CorpsesManager corpsesManager = new CorpsesManager();
+
+    private final Set<Lifeform> countedDeaths = new HashSet<>();
+    private long birthCount;
+    private long animalBirthCount;
+    private long plantBirthCount;
+    private long deathCount;
+    private long animalDeathCount;
+    private long plantDeathCount;
+    private long killCount;
+    private long movementCount;
+    private final Deque<String> recentEvents = new ArrayDeque<>();
+    private static final int MAX_RECENT_EVENTS = 40;
 
     /// Constructor
     private World(int rows, int cols) {
@@ -98,11 +111,11 @@ public class World {
     }
 
     /// Singleton
-    public static World getWorld() {
+    public static synchronized World getWorld() {
         return getWorld(100,80);
     }
 
-    public static World getWorld(int rows, int cols) {
+    public synchronized static World getWorld(int rows, int cols) {
         if (world == null) world = new World(rows,cols);
         return world;
     }

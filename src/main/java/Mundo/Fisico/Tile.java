@@ -65,11 +65,17 @@ public class Tile {
 
     /// Setters
     public void setTypeofTerrain(Terrain typeofTerrain) {
+        if (typeofTerrain == null) {
+            throw new IllegalArgumentException("El terreno no puede ser null");
+        }
         this.typeofTerrain = typeofTerrain;
+        double maximumHumidity = typeofTerrain.isWater() ? 1000.0 : 100.0;
+        this.humidityLv = Math.min(this.humidityLv, maximumHumidity);
     }
 
     public void setHumidityLv(double humidityLv) {
-        this.humidityLv = Math.max(0,humidityLv);
+        double maximumHumidity = typeofTerrain != null && typeofTerrain.isWater() ? 1000.0 : 100.0;
+        this.humidityLv = Math.max(0.0, Math.min(maximumHumidity, humidityLv));
     }
 
     public void setSubsoil(GraphNode subsoil) {
@@ -84,41 +90,4 @@ public class Tile {
         this.surface = surface;
     }
 
-    /// Gestión de raices
-
-    /** Registra una estructura subterránea tipada sin permitir reemplazos accidentales. */
-    /*
-    public void setUnderground(GraphNode underground) {
-        if (underground == null)
-            throw new IllegalArgumentException("Use clearUnderground(expected) para retirar una estructura");
-        if (typeofTerrain != Terrain.EARTH)
-            throw new IllegalStateException("No se pueden colocar estructuras subterráneas bajo el agua");
-        if (this.undersoil != null && this.undersoil != underground)
-            throw new IllegalStateException("La casilla ya contiene una estructura subterránea");
-        this.undersoil = underground;
-    }
-
-     */
-
-    /** Retira únicamente la estructura esperada; evita borrar accidentalmente otra raíz. */
-    /*
-    public boolean clearUnderground(GraphNode expected) {
-        if (expected == null || undersoil != expected) return false;
-        undersoil = null;
-        return true;
-    }
-    */
-
-
-    /*
-    public void setTypeofTerrain(Terrain typeofTerrain) {
-        if (typeofTerrain == null) throw new IllegalArgumentException("El terreno no puede ser null");
-        if (typeofTerrain == Terrain.SHALLOW_WATER && (surface != null || undersoil != null))
-            throw new IllegalStateException("No se puede convertir en agua una casilla con organismos o estructuras");
-        this.typeofTerrain = typeofTerrain;
-        this.humidityLv = new Humidity(typeofTerrain == Terrain.SHALLOW_WATER
-                ? typeofTerrain.getHumidityLv() : Math.min(100, this.humidityLv.percentage()));
-        if (typeofTerrain == Terrain.SHALLOW_WATER) soilNutrients = new NutrientAmount(0.0);
-        else if (soilNutrients.amount() == 0.0) soilNutrients = new NutrientAmount(100.0);
-    }*/
 }
