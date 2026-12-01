@@ -5,59 +5,106 @@ import Mundo.Configuracion.Parameters;
 import Mundo.Fisico.Terrain;
 import Mundo.Fisico.Tile;
 import Mundo.Fisico.World;
+import Organismos.Animal;
 import Organismos.Componentes.Genetica.Gen;
 import Organismos.Componentes.Genetica.Genome;
+import Organismos.Lifeform;
 
 import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
-public class Mating {
+public class Mating implements Behavior {
+    @Override
+    public void execute(Tile[] area, Animal animal) {
+        if (area == null || animal == null || !animal.canReproduce()) return;
+        Tile origin = animal.getCurrentTile();
+        if (origin == null) return;
 
-    public boolean canMateWith(Animal other) {
-        return other != null && other != this && canReproduce() && other.canReproduce()
-                && getDietCategory() == other.getDietCategory();
+        Animal selected = findClosestMate(animal.getNearbyLifeforms(),animal);
+        if (selected == null) return;
+
+        int distance = Math.max(Math.abs(selected.getCurrentTile().getRow() - animal.getCurrentTile().getRow()),
+                Math.abs(selected.getCurrentTile().getCol() - animal.getCurrentTile().getCol()));
+        if (distance > 2) animal.moveToward(selected.getCurrentTile());
+        else reproduceAnimals(animal,selected);
+
     }
 
-    /** Crea un descendiente con genoma combinado si existe una casilla libre cercana. */
-    public boolean reproduceWith(Animal partner) {
-        if (!canMateWith(partner)) return false;
+    private Animal findClosestMate(Set<Lifeform> candidates, Animal animal) {
+        Animal mate = null; int distance = Integer.MAX_VALUE;
+
+        for (Lifeform l: candidates) {
+            if (!(l instanceof Animal) || l.isDead() || l.isGrowing() || !animal.canMateWith((Animal) l))
+                continue;
+
+            Tile tile = ((Animal) l).getCurrentTile();
+            int auxDistance = Math.max(Math.abs(tile.getRow() - animal.getCurrentTile().getRow()),
+                    Math.abs(tile.getCol() - animal.getCurrentTile().getCol()));
+            if (auxDistance < distance) {
+                mate = (Animal) l;
+                distance = auxDistance;
+            }
+
+        } return mate;
+    }
+
+    private void reproduceAnimals(Animal a, Animal b) {
+        if (!a.canMateWith(b)) return;
 
         World world = World.getWorld();
-        Tile myTile = world.getTile(this);
-        Tile partnerTile = world.getTile(partner);
-        if (myTile == null || partnerTile == null) return false;
 
-        List<Tile> birthSites = new ArrayList<>();
-        addBirthSites(world.getNeighborTiles(myTile.getRow(), myTile.getCol(), 1), birthSites);
-        addBirthSites(world.getNeighborTiles(partnerTile.getRow(), partnerTile.getCol(), 1), birthSites);
-        Tile birthTile = Randomizer.choose(birthSites);
-        if (birthTile == null) return false;
+        Tile aTile = a.getCurrentTile();
+        Tile bTile = b.getCurrentTile();
 
-        Genome childGenome = genome.combine(partner.genome);
-        Animal offspring = new Animal(childGenome,
-                BehaviorFactory.defaultBehaviors(childGenome.getNorm(Gen.DIET)));
-        offspring.initializeNewborn(Parameters.Animal.OFFSPRING_INITIAL_ENERGY_FACTOR, 0.45);
-        if (!world.canAddAnimal(offspring)) return false;
+        if (aTile == null ||bTile == null) return;
 
-        if (!world.insertLifeform(offspring, birthTile.getRow(), birthTile.getCol())) return false;
+        Tile birthTile = findBirthSite(world, aTile, bTile);
+        if (birthTile == null) return;
 
-        double cost = genome.get(Gen.MAX_ENERGY) * Parameters.Animal.MATING_ENERGY_COST_FACTOR;
-        useEnergy(cost);
-        partner.useEnergy(cost);
-        finishReproduction();
-        partner.finishReproduction();
+        Animal offspring = createOffspring(a, b);
+        // if (!world.canAddAnimal(offspring)) return;
+
+        if (!world.insertLifeform(offspring, birthTile.getRow(), birthTile.getCol()))
+            return;
+
+        double cost = a.getGenome().get(Gen.MAX_ENERGY)
+                * Parameters.Animal.MATING_ENERGY_COST_FACTOR;
+
+        a.useEnergy(cost); b.useEnergy(cost);
+        a.finishReproduction(); b.finishReproduction();
         world.recordBirth(offspring);
-        return true;
     }
 
+    private Animal createOffspring(Animal a, Animal b) {
+        Genome childGenome = a.getGenome().combine(b.getGenome());
 
-    private void addBirthSites(Tile[] candidates, List<Tile> birthSites) {
+        Animal offspring = new Animal(childGenome, BehaviorFactory.defaultBehaviors(
+                childGenome.getNorm(Gen.DIET)));
+
+        offspring.initializeNewborn(Parameters.OFFSPRING_INITIAL_ENERGY_FACTOR,
+                0.45);
+
+        return offspring;
+    }
+
+    private Tile findBirthSite(World world, Tile aTile, Tile bTile) {
+        Set<Tile> birthSites = new HashSet<>();
+        addBirthSites(world.getNeighborTiles(aTile.getRow(),
+                aTile.getCol(), 1), birthSites);
+        addBirthSites(world.getNeighborTiles(bTile.getRow(),
+                bTile.getCol(), 1), birthSites);
+        return Randomizer.choose(new ArrayList<>(birthSites));
+    }
+
+    private void addBirthSites(Tile[] candidates, Set<Tile> birthSites) {
         if (candidates == null) return;
+
         for (Tile tile : candidates) {
-            if (tile != null && tile.getTypeofTerrain() == Terrain.EARTH
-                    && tile.getSurface() == null && !birthSites.contains(tile)) {
-                birthSites.add(tile);
-            }
+            if (tile == null) continue;
+            if (tile.getTypeofTerrain() != Terrain.EARTH || tile.getSurface() != null)
+                continue;
+            birthSites.add(tile);
         }
     }
 }

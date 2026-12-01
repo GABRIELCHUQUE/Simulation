@@ -2,7 +2,9 @@ package Organismos.Componentes.Organos.Cerebro;
 
 import Mundo.Fisico.Tile;
 import Mundo.Fisico.World;
+import Organismos.Animal;
 import Organismos.Lifeform;
+import Organismos.Plant;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -14,16 +16,19 @@ public final class Perception {
                 (origin.getRow(),origin.getCol(),radius);
     }
 
-    public Set<Lifeform> lifeforms(Tile[] tiles) {
-        Set<Lifeform> result = new HashSet<>();
+    public void lifeforms(Tile[] tiles, Set<Lifeform> toUpdate, Animal me) {
+        if (tiles == null) return;
 
-        for (Tile t: tiles) {
-            if (t.getSoil() != null) result.add(t.getSoil());
-            if (t.getSurface() == null) continue;
-            if (t.getSurface() instanceof Lifeform l)
-                result.add(l);
+        toUpdate.clear();
+
+        for (Tile tile : tiles) {
+            if (tile == null) continue;
+            Plant plant = tile.getSoil();
+            if (plant != null) toUpdate.add(plant);
+            if (tile.getSurface() instanceof Animal animal
+                    && animal != me) {
+                toUpdate.add(animal);
+            }
         }
-
-        return result;
     }
 }

@@ -20,6 +20,7 @@ public final class Parameters {
 
     public static final double REPRODUCTION_ENERGY_THRESHOLD = 0.75;
     public static final double REPRODUCTION_HEALTH_THRESHOLD = 0.65;
+    public static final double OFFSPRING_INITIAL_ENERGY_FACTOR = 0.45;
 
 
     private Parameters() { }
@@ -133,7 +134,6 @@ public final class Parameters {
         public static final int MATING_MIN_AGE = 8;
         public static final int GESTATION_TURNS = 36;
         public static final int REPRODUCTION_COOLDOWN_TURNS = 240;
-        public static final double OFFSPRING_INITIAL_ENERGY_FACTOR = 0.45;
         public static final double DISEASE_DAMAGE_FACTOR = 0.015;
         public static final double THIRST_DAMAGE_THRESHOLD = 90.0;
         public static final double HUNGER_DAMAGE_THRESHOLD = 90.0;

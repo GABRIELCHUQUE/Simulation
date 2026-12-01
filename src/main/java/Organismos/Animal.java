@@ -14,9 +14,13 @@ import Organismos.Componentes.Genetica.Genome;
 import Organismos.Componentes.Organos.Cerebro.Brain;
 import Organismos.Componentes.Organos.Stomach;
 import Organismos.Componentes.UtilityAI.Stimulus;
+import Organismos.Componentes.UtilityAI.UtilityDecision;
 import Taxonomía.Species;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Animal con metabolismo, percepción, Utility AI, alimentación, combate y reproducción. */
 public class Animal extends Lifeform {
@@ -24,7 +28,6 @@ public class Animal extends Lifeform {
     private final Stomach stomach;
     private final Brain brain;
 
-    private final Boolean sex;
     private int awakeTime;
 
     private AnimalState state;
@@ -35,7 +38,6 @@ public class Animal extends Lifeform {
         this.stomach = new Stomach(genome.stomachCapacity(),
                 genome.get(Gen.DIGESTION_RATE));
         this.brain = new Brain(behaviors);
-        this.sex = null;
         this.awakeTime = 0;
         this.state = LifeformsStates.ANIMAL_AWAKE;
     }
@@ -45,7 +47,6 @@ public class Animal extends Lifeform {
         this.stomach = new Stomach(genome.stomachCapacity(),
                 genome.get(Gen.DIGESTION_RATE));
         this.brain = new Brain(behaviors);
-        this.sex = null;
         this.awakeTime = 0;
         this.state = LifeformsStates.ANIMAL_AWAKE;
     }
@@ -80,25 +81,14 @@ public class Animal extends Lifeform {
             Tile[] area = brain.myContext(world,
                     world.getTile(this),getVisionRadius());
 
-            brain.updateLifeforms(area);
-            Behavior behavior = brain.getBehavior(this);
-            execute(behavior,area);
-        }
-
-        /*
-        * for (int i = 0; i < getMovementPoints() && !isDead(); i++) {
-            Tile current = world.getTile(this);
-            if (current == null) break;
-
-            Tile[] area = brain.myContext(world, current, getVisionRadius());
             try {
-                brain.updateLifeforms(area, this);
+                brain.updateLifeforms(area,this);
                 Behavior behavior = brain.getBehavior(this);
-                behavior.execute(area, this);
+                execute(behavior,area);
             } finally {
                 brain.lostContext();
             }
-        }*/
+        }
 
         return false;
     }
@@ -135,11 +125,6 @@ public class Animal extends Lifeform {
     }
 
     /// Métodos de alimentación
-
-    /**
-     * Herbívoros/omnívoros cosechan plantas. Los animales solo pueden comer un
-     * cadáver, nunca drenan biomasa de una presa que sigue viva.
-     */
     public double consumeFromLifeform(Lifeform food) {
         if (food == null || food == this || getStomachRemainingCapacity() <= 0.01) return 0;
 
@@ -181,6 +166,13 @@ public class Animal extends Lifeform {
             && getHealthProp() >= Parameters.REPRODUCTION_HEALTH_THRESHOLD;
     }
 
+    public boolean canMateWith(Animal other) {
+        return other != null && other != this
+                && canReproduce()
+                && other.canReproduce()
+                && getSpecies().equals(other.getSpecies());
+    }
+
     /// Métodos de movimiento
     public boolean moveToward(Tile target) {
         if (target == null) return false;
@@ -208,7 +200,36 @@ public class Animal extends Lifeform {
                 selected = t;
         }
 
+        brain.lostContext();
         return selected != null && world.move(this, from, selected);
+    }
+
+    public boolean moveAwayFrom(Tile[] area, Tile danger) {
+        if (danger == null) return false;
+
+        Tile from = getCurrentTile();
+        if (from == null) return false;
+
+        int distance = -1; int count = 0;
+        Tile selected = null;
+
+        for (Tile t: area) {
+            if (!isAvailableDestination(t, from)) continue;
+            int auxDistance = chebyshevDistance(from, danger);
+
+            if (distance > auxDistance) continue;
+            if (distance < auxDistance) {
+                distance = auxDistance;
+                count = 0;
+            }
+
+            if (Randomizer.nextInt(++count) == 0) {
+                selected = t;
+            }
+        }
+
+        brain.lostContext();
+        return selected != null && World.getWorld().move(this, from, selected);
     }
 
     public boolean moveRandomly(Tile[] area) {
@@ -223,6 +244,7 @@ public class Animal extends Lifeform {
             if (Randomizer.nextInt(++count) == 0) selected = t;
         }
 
+        brain.lostContext();
         return selected != null && World.getWorld()
                 .move(this, from, selected);
     }
@@ -258,8 +280,20 @@ public class Animal extends Lifeform {
         return stomach.getRemainingCapacity();
     }
 
+    private int getMovementPoints() {
+        return (int) genome.getNorm(Gen.MOVEMENT_POINTS);
+    }
+
+    private int getVisionRadius() {
+        return (int) genome.getNorm(Gen.VISION_RADIUS);
+    }
+
     public double getHealthProp() {
         return Math.max(0.0, Math.min(1.0, health / Math.max(1.0, genome.get(Gen.MAX_HEALTH))));
+    }
+
+    public Set<Lifeform> getNearbyLifeforms() {
+        return brain.getLifeforms();
     }
 
     public UtilityDecision getLastDecision() {

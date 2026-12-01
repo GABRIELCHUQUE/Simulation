@@ -1,5 +1,6 @@
 package Organismos.Componentes.UtilityAI;
 
+import Organismos.Animal;
 import Organismos.Componentes.Genetica.Gen;
 
 public class UtilityNoReaction implements UtilityAI {
@@ -9,7 +10,9 @@ public class UtilityNoReaction implements UtilityAI {
     }
 
     @Override
-    public int getWeight(Animal animal) {
-        return animal.getGen(Gen.DO_NOTHING_NEED);
+    public int getWeight(Animal animal, StimulusContext context) {
+        if (animal == null) return -1;
+        return Stimulus.clamp(animal.getGen(Gen.DO_NOTHING_NEED));
     }
 }
+

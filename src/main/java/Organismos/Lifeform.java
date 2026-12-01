@@ -63,7 +63,7 @@ public abstract class Lifeform {
 
     protected abstract void metabolism();
 
-    protected boolean isDead() {
+    public boolean isDead() {
         return health <= 0.0;
     }
 
@@ -255,6 +255,8 @@ public abstract class Lifeform {
 
     public double getEnergy() { return energy; }
 
+    public Genome getGenome() { return genome; }
+
     public int getGen(Gen gen) { return genome.get(gen); }
 
     public void setId(int id) {
@@ -273,7 +275,7 @@ public abstract class Lifeform {
     }
 
     /** Estado inicial reducido para descendientes, sin crear organismos adultos artificiales. */
-    protected void initializeNewborn(double energyRatio, double biomassRatio) {
+    public void initializeNewborn(double energyRatio, double biomassRatio) {
         health = genome.get(Gen.MAX_HEALTH);
         energy = genome.get(Gen.MAX_ENERGY) * Math.max(0.0, Math.min(1.0, energyRatio));
         biomass = new Biomass(genome.get(Gen.MAX_BIOMASS)
@@ -282,5 +284,4 @@ public abstract class Lifeform {
         growthProgress = 0;
         age = 0;
     }
-
 }

@@ -9,7 +9,8 @@ public enum Stimulus {
     /// Estado externo
     NO_REACTION,
     PLANT_NEARBY,
-    ANIMAL_NEARBY;
+    ANIMAL_NEARBY,
+    THREAT_NEARBY;
 
     private static final int min = 0;
     private static final int max = 1000;

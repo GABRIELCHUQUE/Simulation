@@ -4,7 +4,9 @@ import Mundo.Ambiente.CycleDayNight;
 import Mundo.Ambiente.Environment;
 import Mundo.Poblacion.CorpsesManager;
 import Mundo.Poblacion.PopulationManager;
+import Organismos.Animal;
 import Organismos.Lifeform;
+import Organismos.Plant;
 
 import java.util.*;
 
@@ -51,13 +53,28 @@ public class World {
         cycle.advanceHour();
     }
 
+    /// Métodos de documentación
+    private void addEvent(String event) {
+        recentEvents.addFirst(event);
+        while (recentEvents.size() > MAX_RECENT_EVENTS) recentEvents.removeLast();
+    }
+
     /// Métodos de población
     public void insertLifeform(Lifeform lifeform) {
         popManager.insertRandom(lifeform);
     }
 
-    public void insertLifeform(Lifeform lifeform, int row, int col) {
-        popManager.insertAt(lifeform,row,col);
+    public boolean insertLifeform(Lifeform lifeform, int row, int col) {
+        return popManager.insertAt(lifeform,row,col);
+    }
+
+    public void recordBirth(Lifeform offspring) {
+        if (offspring != null) {
+            birthCount++;
+            if (offspring instanceof Animal) animalBirthCount++;
+            else if (offspring instanceof Plant) plantBirthCount++;
+            addEvent("Nacimiento: " + offspring.getClass().getSimpleName() + " #" + offspring.getId());
+        }
     }
 
     /// Métodos ambientales

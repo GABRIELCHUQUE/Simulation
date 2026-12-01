@@ -2,10 +2,16 @@ package Organismos.Componentes.Organos.Cerebro;
 
 import Mundo.Fisico.Tile;
 import Mundo.Fisico.World;
+import Organismos.Animal;
 import Organismos.Componentes.Comportamientos.Behavior;
 import Organismos.Componentes.UtilityAI.Stimulus;
+import Organismos.Componentes.UtilityAI.UtilityDecision;
+import Organismos.Lifeform;
 
+import java.util.EnumMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 
 public final class Brain {
     /// Atributos
@@ -15,14 +21,24 @@ public final class Brain {
     private final Perception perception = new Perception();
     private final Status status = new Status();
 
+    private UtilityDecision lastDecision;
+
     /// Constructor
     public Brain(Map<Stimulus, Behavior> behaviors) {
-        this.behaviors = behaviors;
+        Objects.requireNonNull(behaviors, "behaviors no puede ser null");
+        this.behaviors = new EnumMap<>(Stimulus.class);
+        this.behaviors.putAll(behaviors);
     }
 
     /// Métodos de comportamiento
+    public UtilityDecision decide(Animal animal) {
+        lastDecision = status.evaluate(animal, context);
+        return lastDecision;
+    }
+
     public Behavior getBehavior(Animal animal) {
-        return behaviors.get(status.maximumPriority(animal));
+        Stimulus stimulus = decide(animal).selectedStimulus();
+        return behaviors.getOrDefault(stimulus, Behavior.NO_OP);
     }
 
     /// Métodos de contexto
@@ -39,12 +55,18 @@ public final class Brain {
     }
 
     public void lostContext() {
-        context.setArea(null);
+        context.clear();
     }
 
-    public void updateLifeforms(Tile[] area) {
-        context.setLifeforms(perception
-                .lifeforms(area));
+    public void updateLifeforms(Tile[] area, Animal me) {
+        perception.lifeforms(area,context.getLifeforms(),me);
     }
 
+    public Set<Lifeform> getLifeforms() {
+        return context.getLifeforms();
+    }
+
+    public UtilityDecision getLastDecision() {
+        return lastDecision;
+    }
 }

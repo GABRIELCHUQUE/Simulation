@@ -1,37 +1,36 @@
 package Organismos.Componentes.Comportamientos;
 
-import Algoritmos.Randomizer;
 import Mundo.Fisico.Tile;
 import Mundo.Fisico.World;
+import Organismos.Animal;
+import Organismos.Lifeform;
+import Organismos.Plant;
 
-import java.util.ArrayList;
-import java.util.List;
+/** Aleja a la presa del depredador visible más cercano. */
+public class Flee implements Behavior {
+    @Override
+    public void execute(Tile[] area, Animal animal) {
+        if (area == null || animal == null) return;
+        Tile current = animal.getCurrentTile();
 
-public class Flee {
+        Tile threatOrigin = null;
+        int distance = Integer.MAX_VALUE;
 
-    public boolean moveAwayFrom(Tile danger) {
-        if (danger == null) return false;
-        Tile from = getCurrentTile();
-        if (from == null) return false;
+        for (Lifeform l: animal.getNearbyLifeforms()) {
+            boolean ignore = (!(l instanceof Animal)
+                    || l.isDead() || animal.getSpecies().equals(l.getSpecies()));
+            if (ignore) continue;
 
-        int currentDistance = chebyshevDistance(from, danger);
-        int bestDistance = -1;
-        List<Tile> candidates = new ArrayList<>();
-        for (Tile candidate : World.getWorld().getNeighborTiles(from.getRow(), from.getCol(), 1)) {
-            if (!isAvailableDestination(candidate, from)) continue;
-            int distance = chebyshevDistance(candidate, danger);
-            if (distance > bestDistance) {
-                bestDistance = distance;
-                candidates.clear();
-                candidates.add(candidate);
-            } else if (distance == bestDistance) {
-                candidates.add(candidate);
+            Tile tile = ((Animal) l).getCurrentTile();
+            int auxDistance = Math.max(Math.abs(current.getRow() - tile.getRow()),
+                    Math.abs(current.getCol() - tile.getCol()));
+            if (auxDistance < distance) {
+                distance = auxDistance;
+                threatOrigin = tile;
             }
         }
-        if (candidates.isEmpty()) return false;
-        // Si no existe una salida que aumente la distancia, se elige el vecino menos peligroso.
-        Tile next = Randomizer.choose(candidates);
-        return next != null && World.getWorld().move(this, from, next);
-    }
 
+        if (threatOrigin != null) animal.moveAwayFrom(area,threatOrigin);
+        else animal.moveRandomly(area);
+    }
 }
