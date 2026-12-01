@@ -1,4 +1,4 @@
-package Organismos.Vegetal.Reproduccion;
+package Organismos.Reproduccion;
 
 import Organismos.Plant;
 

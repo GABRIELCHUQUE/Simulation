@@ -1,10 +1,8 @@
 package Organismos.Componentes.Comportamientos;
 
 import Mundo.Fisico.Tile;
-import Mundo.Fisico.World;
 import Organismos.Animal;
 import Organismos.Lifeform;
-import Organismos.Plant;
 
 /** Aleja a la presa del depredador visible más cercano. */
 public class Flee implements Behavior {

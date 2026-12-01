@@ -31,8 +31,8 @@ public class Hunt implements Behavior {
 
     }
 
-    public int closestPreyDistance(Tile[] area, Tile current) {
-        Tile target = closestPreyTile(area, current, null);
+    public int closestPreyDistance(Tile[] area, Tile current, Animal hunter) {
+        Tile target = closestPreyTile(area, current, hunter);
         return target == null ? Integer.MAX_VALUE : distance(current, target);
     }
 
@@ -45,7 +45,7 @@ public class Hunt implements Behavior {
         Tile closest = null; int distance = Integer.MAX_VALUE;
 
         for (Lifeform l: hunter.getNearbyLifeforms()) {
-            boolean ignore = !(l instanceof Animal) || !l.isDead() || l.hasEdibleBiomass();
+            boolean ignore = !(l instanceof Animal) || !l.isDead() || !l.hasEdibleBiomass();
             if (ignore) continue;
 
             Tile tile = ((Animal) l).getCurrentTile();

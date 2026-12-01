@@ -2,8 +2,8 @@ package Organismos;
 
 import Organismos.Componentes.Estados.LifeformsStates;
 import Organismos.Componentes.Estados.Plantas.PlantState;
-import Organismos.Vegetal.Reproduccion.LifeformsReproductions;
-import Organismos.Vegetal.Reproduccion.ReproducePlStrategy;
+import Organismos.Reproduccion.LifeformsReproductions;
+import Organismos.Reproduccion.ReproducePlStrategy;
 import Estructuras.Plantas.RootSystem;
 
 import Mundo.Fisico.Tile;

@@ -40,7 +40,7 @@ public final class Templates {
         Map<Gen,Integer> animalGenes = lucaTemplate();
         animalGenes.put(Gen.MAX_ENERGY, 50);
         animalGenes.put(Gen.MAX_BIOMASS, 30);
-        animalGenes.put(Gen.MAX_AWAKE_TIME, 10);
+        animalGenes.put(Gen.MAX_AWAKE_TIME, 12);
         animalGenes.put(Gen.DIGESTION_COST, 2);
         animalGenes.put(Gen.DIGESTION_RATE, 20);
         animalGenes.put(Gen.STOMACH_BIOMASS, 20);

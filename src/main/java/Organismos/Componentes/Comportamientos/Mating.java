@@ -69,7 +69,7 @@ public class Mating implements Behavior {
             return;
 
         double cost = a.getGenome().get(Gen.MAX_ENERGY)
-                * Parameters.Animal.MATING_ENERGY_COST_FACTOR;
+                * Parameters.MATING_ENERGY_COST_FACTOR;
 
         a.useEnergy(cost); b.useEnergy(cost);
         a.finishReproduction(); b.finishReproduction();

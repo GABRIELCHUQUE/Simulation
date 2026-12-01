@@ -11,8 +11,10 @@ public class Forage implements Behavior {
         if (current == null) return;
 
         int plantDistance = ((Grazing) AnimalBehaviors.GRAZING).closestFoodDistance(area, current);
-        int preyDistance = animal.canHunt() ?
-                ((Hunt)AnimalBehaviors.HUNT).closestPreyDistance(area, current) : Integer.MAX_VALUE;
+        int preyDistance = animal.canHunt()
+                ? ((Hunt) AnimalBehaviors.HUNT)
+                .closestPreyDistance(area, current, animal)
+                : Integer.MAX_VALUE;
 
         if (plantDistance == Integer.MAX_VALUE && preyDistance == Integer.MAX_VALUE) {
             animal.moveRandomly(area);

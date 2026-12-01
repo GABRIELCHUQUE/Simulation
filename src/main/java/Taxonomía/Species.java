@@ -20,7 +20,9 @@ public class Species {
     /// Constructor
     public Species(Map<Gen, Integer> genes, Map<Stimulus, Behavior> behaviors, Species parent) {
         this.genes = new HashMap<>(genes);
-        this.behaviors = new HashMap<>(behaviors);
+        this.behaviors = behaviors == null
+                ? null
+                : new EnumMap<>(behaviors);
         this.parent = parent;
         this.name = NameGenerator.generateName();
 

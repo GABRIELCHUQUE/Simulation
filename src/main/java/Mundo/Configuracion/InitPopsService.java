@@ -1,30 +1,42 @@
 package Mundo.Configuracion;
 
+import Mundo.Fisico.Terrain;
+import Mundo.Fisico.Tile;
+import Mundo.Fisico.World;
+import Organismos.Animal;
+import Organismos.Componentes.Comportamientos.BehaviorFactory;
+import Organismos.Componentes.Genetica.Gen;
+import Organismos.Componentes.Genetica.Genome;
+import Organismos.Componentes.Templates;
+import Organismos.Plant;
+
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 /** Inicializa poblaciones usando las clases y el registro del mundo actual. */
 public final class InitPopsService {
-    public PopulationReport populateDefault(Parameters.World world) {
+    public PopulationReport populateDefault(World world) {
         Objects.requireNonNull(world, "world no puede ser null");
 
-        int rows = world.getMap().getRows(); int cols = world.getMap().getCols();
+        int rows = world.getMap().getRows();
+        int cols = world.getMap().getCols();
         int capacity = rows * cols;
         int landCapacity = countLandTiles(world);
 
-        int plants = Math.max(Parameters.World.MINIMUM_INITIAL_PLANTS,
-                Math.min(landCapacity / Parameters.World.INITIAL_PLANT_LAND_DIVISOR,
-                        (int) Math.round(capacity * Parameters.World.INITIAL_PLANT_DENSITY)));
-        int herbivores = Math.max(Parameters.World.MINIMUM_INITIAL_HERBIVORES,
-                Math.min(landCapacity / Parameters.World.INITIAL_HERBIVORE_LAND_DIVISOR,
-                        (int) Math.round(capacity * Parameters.World.INITIAL_HERBIVORE_DENSITY)));
-
+        int plants = Math.max(Parameters.MINIMUM_INITIAL_PLANTS,
+                Math.min(landCapacity / Parameters.INITIAL_PLANT_LAND_DIVISOR,
+                        (int) Math.round(capacity * Parameters.INITIAL_PLANT_DENSITY)));
+        int herbivores = Math.max(Parameters.MINIMUM_INITIAL_HERBIVORES,
+                Math.min(landCapacity / Parameters.INITIAL_HERBIVORE_LAND_DIVISOR,
+                        (int) Math.round(capacity * Parameters.INITIAL_HERBIVORE_DENSITY)));
         // Una parte pequeña de los consumidores primarios son omnívoros para
         // que los tres caminos de alimentación existan desde el primer escenario.
         int omnivores = Math.max(0, (int) Math.round(herbivores * 0.20));
         int pureHerbivores = Math.max(0, herbivores - omnivores);
         int totalPrey = pureHerbivores + omnivores;
-        int carnivores = capacity >= Parameters.World.CARNIVORE_START_CAPACITY
-                ? Math.max(2, totalPrey / Parameters.Ecology.HERBIVORE_PREY_PER_CARNIVORE)
+        int carnivores = capacity >= Parameters.CARNIVORE_START_CAPACITY
+                ? Math.max(2, totalPrey / Parameters.HERBIVORE_PREY_PER_CARNIVORE)
                 : 0;
 
         return populateInitial(world, plants, pureHerbivores, omnivores, carnivores);
@@ -89,7 +101,7 @@ public final class InitPopsService {
             }
             Genome genome = new Genome(genes);
 
-            Parameters.Animal animal = new Animal(genome,
+            Animal animal = new Animal(genome,
                     BehaviorFactory.defaultBehaviors(genome.getNorm(Gen.DIET)));
             if (!world.insertLifeform(animal)) {
                 break;

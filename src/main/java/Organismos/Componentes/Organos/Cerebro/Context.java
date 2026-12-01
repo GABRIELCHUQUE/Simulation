@@ -98,7 +98,7 @@ public final class Context implements StimulusContext {
     public Tile[] getArea() { return area; }
 
     public Set<Lifeform> getLifeforms() {
-        return Collections.unmodifiableSet(lifeforms);
+        return lifeforms;
     }
 
     /// Setter
