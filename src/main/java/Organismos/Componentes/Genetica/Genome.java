@@ -8,10 +8,7 @@ import Organismos.Lifeform;
 import java.util.HashMap;
 import java.util.Map;
 
-public final class Genome {
-    /// Atributos
-    private final Map<Gen,Integer> genes;
-
+public record Genome(Map<Gen, Integer> genes) {
     /// Constructor
     public Genome(Map<Gen, Integer> genes) {
         if (genes == null || genes.isEmpty()) throw new IllegalArgumentException("El genoma no puede estar vacío");
@@ -25,13 +22,13 @@ public final class Genome {
     }
 
     public Genome replicate() {
-        Map<Gen,Integer> copy = new HashMap<>();
+        Map<Gen, Integer> copy = new HashMap<>();
 
-        for (Gen gen: genes.keySet()) {
+        for (Gen gen : genes.keySet()) {
             int value = genes.get(gen);
             if (Randomizer.probability(Parameters.MUTATION_CHANCE))
-                value += Randomizer.randomRange(-1,1);
-            copy.put(gen,gen.clamp(value));
+                value += Randomizer.randomRange(-1, 1);
+            copy.put(gen, gen.clamp(value));
         }
 
         return new Genome(copy);
@@ -43,7 +40,8 @@ public final class Genome {
         return value == null ? gen.defaultValue() : value;
     }
 
-    public Map<Gen, Integer> getGenes() {
+    @Override
+    public Map<Gen, Integer> genes() {
         return new HashMap<>(genes);
     }
 
@@ -57,14 +55,14 @@ public final class Genome {
         if (!genes.keySet().equals(other.genes.keySet()))
             throw new IllegalArgumentException("ERROR GENETICO");
 
-        Map<Gen,Integer> newest = new HashMap<>();
+        Map<Gen, Integer> newest = new HashMap<>();
 
-        for (Gen gen: genes.keySet()) {
+        for (Gen gen : genes.keySet()) {
             int value = Randomizer.probability(0.5) ?
                     genes.get(gen) : other.genes.get(gen);
             if (Randomizer.probability(Parameters.MUTATION_CHANCE))
-                value += Randomizer.randomRange(-5,5);
-            newest.put(gen,gen.clamp(value));
+                value += Randomizer.randomRange(-5, 5);
+            newest.put(gen, gen.clamp(value));
         }
 
         return new Genome(newest);
@@ -72,7 +70,6 @@ public final class Genome {
 
     /// Espécificos
     public double stomachCapacity() {
-        // La capacidad digestiva no debe volver a multiplicarse por la biomasa mínima.
         return Math.max(1.0, genes.get(Gen.MAX_BIOMASS) * getNorm(Gen.STOMACH_BIOMASS));
     }
 

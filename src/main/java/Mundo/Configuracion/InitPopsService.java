@@ -91,17 +91,15 @@ public final class InitPopsService {
             Map<Gen, Integer> genes = new HashMap<>(Templates.animalTemplate());
             genes.put(Gen.DIET, (int) Math.round(diet * 100));
             if (diet > 7.5) {
-                // Adaptaciones de caza: mandíbula más potente, mayor capacidad digestiva
-                // y visión más amplia para encontrar alimento antes de agotar reservas.
                 genes.put(Gen.JAW_STRENGTH, 40);
                 genes.put(Gen.STOMACH_BIOMASS, 85);
                 genes.put(Gen.DIGESTION_RATE, 40);
                 genes.put(Gen.VISION_RADIUS, 120);
             }
+
             Genome genome = new Genome(genes);
 
-            Animal animal = new Animal(genome,
-                    BehaviorFactory.defaultBehaviors(genome.getNorm(Gen.DIET)));
+            Animal animal = new Animal(genome, BehaviorFactory.defaultBehaviors(genome.getNorm(Gen.DIET)));
             if (!world.insertLifeform(animal)) {
                 break;
             }

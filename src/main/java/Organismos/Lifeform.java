@@ -43,7 +43,7 @@ public abstract class Lifeform {
     }
 
     public Lifeform(Genome genome) {
-        this(genome,new Species(genome.getGenes(),null,null));
+        this(genome,new Species(genome.genes(),null,null));
     }
 
     /// Ciclo de vida
@@ -56,7 +56,7 @@ public abstract class Lifeform {
     protected double getAgeFactor() {
         int oldAge = genome.get(Gen.OLD_AGE_START);
         if (age < oldAge) return 1.0;
-        return Math.exp(-0.02 * age - oldAge);
+        return Math.exp(-0.02 * (age - oldAge));
     }
 
     protected abstract void metabolism();

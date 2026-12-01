@@ -91,7 +91,7 @@ public final class WorldPanel extends JPanel {
                     drawTile(g, tile, x, y);
                 }
             }
-            // La iluminación del mapa sigue el ciclo día/noche del motor.
+
             if (!world.hasLight()) {
                 g.setColor(new Color(9, 17, 35, 78));
                 g.fillRect(0, 0, map.getCols() * tileSize, map.getRows() * tileSize);

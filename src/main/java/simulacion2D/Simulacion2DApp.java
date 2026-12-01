@@ -7,7 +7,6 @@ import simulacion2D.ui.Simulacion2DFrame;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
-/** Punto de entrada independiente para la visualización 2D. */
 public final class Simulacion2DApp {
     private static final int DEFAULT_ROWS = 40;
     private static final int DEFAULT_COLS = 60;
@@ -22,7 +21,6 @@ public final class Simulacion2DApp {
         SwingUtilities.invokeLater(() -> {
             configureLookAndFeel();
 
-            // Cada ejecución inicia un mundo limpio, incluso si la app se relanza en la misma JVM.
             World world = World.resetWorld(rows, cols);
             new InitPopsService().populateDefault(world);
             Simulacion2DFrame frame = new Simulacion2DFrame(world);
@@ -47,7 +45,7 @@ public final class Simulacion2DApp {
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception ignored) {
-            // Swing conserva su Look & Feel predeterminado si el sistema no está disponible.
+
         }
     }
 }

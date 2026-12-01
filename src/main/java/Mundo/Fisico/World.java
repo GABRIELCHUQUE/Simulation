@@ -10,7 +10,6 @@ import Organismos.Plant;
 
 import java.util.*;
 
-/** Orquesta el reloj, ambiente y ciclo de vida de la población. */
 public class World {
     /// Estatico
     static private World world = null;
