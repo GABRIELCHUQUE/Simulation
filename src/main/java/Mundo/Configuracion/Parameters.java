@@ -15,6 +15,12 @@ public final class Parameters {
     /// GENERACIÓN DE MUNDO
     public static final int WATER_TILES_DIVISOR = 30;
 
+    /// PARÁMETROS ANIMALES
+    public static final int REST_AMOUNT = 15;
+
+    public static final double REPRODUCTION_ENERGY_THRESHOLD = 0.75;
+    public static final double REPRODUCTION_HEALTH_THRESHOLD = 0.65;
+
 
     private Parameters() { }
 
@@ -125,8 +131,6 @@ public final class Parameters {
         public static final int SOCIAL_NEED_THRESHOLD = 65;
         public static final int DANGER_MEMORY_TURNS = 30;
         public static final int MATING_MIN_AGE = 8;
-        public static final double REPRODUCTION_ENERGY_THRESHOLD = 0.75;
-        public static final double REPRODUCTION_HEALTH_THRESHOLD = 0.65;
         public static final int GESTATION_TURNS = 36;
         public static final int REPRODUCTION_COOLDOWN_TURNS = 240;
         public static final double OFFSPRING_INITIAL_ENERGY_FACTOR = 0.45;

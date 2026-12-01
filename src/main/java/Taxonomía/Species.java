@@ -1,7 +1,9 @@
 package Taxonomía;
 
 import Algoritmos.NameGenerator;
+import Organismos.Componentes.Comportamientos.Behavior;
 import Organismos.Componentes.Genetica.Gen;
+import Organismos.Componentes.UtilityAI.Stimulus;
 
 import java.util.*;
 
@@ -11,20 +13,22 @@ public class Species {
 
     /// Atributos
     private final Map<Gen,Integer> genes;
+    private final Map<Stimulus, Behavior> behaviors;
     private final Species parent;
     private String name;
 
     /// Constructor
-    public Species(Map<Gen, Integer> genes, Species parent) {
+    public Species(Map<Gen, Integer> genes, Map<Stimulus, Behavior> behaviors, Species parent) {
         this.genes = new HashMap<>(genes);
+        this.behaviors = new HashMap<>(behaviors);
         this.parent = parent;
         this.name = NameGenerator.generateName();
 
         species.add(this);
     }
 
-    public Species(Map<Gen, Integer> genes) {
-        this(genes,null);
+    public Species(Map<Gen,Integer> genes, Map<Stimulus, Behavior> behaviors) {
+        this(genes,behaviors,null);
     }
 
     /// Getters

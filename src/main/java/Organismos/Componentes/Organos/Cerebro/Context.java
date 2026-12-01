@@ -1,8 +1,7 @@
-package Organismos.Organos.Cerebro;
+package Organismos.Componentes.Organos.Cerebro;
 
 import Mundo.Fisico.Tile;
 
-import Organismos.Animal;
 import Organismos.Lifeform;
 import Organismos.Plant;
 

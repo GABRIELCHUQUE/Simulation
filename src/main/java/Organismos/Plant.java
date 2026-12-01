@@ -2,7 +2,7 @@ package Organismos;
 
 import Organismos.Componentes.Estados.LifeformsStates;
 import Organismos.Componentes.Estados.Plantas.PlantState;
-import Organismos.Vegetal.Reproduccion.Fragmentation;
+import Organismos.Vegetal.Reproduccion.LifeformsReproductions;
 import Organismos.Vegetal.Reproduccion.ReproducePlStrategy;
 import Estructuras.Plantas.RootSystem;
 
@@ -11,6 +11,7 @@ import Organismos.Componentes.Genetica.Gen;
 import Organismos.Componentes.Templates;
 import Organismos.Componentes.Biomass;
 import Organismos.Componentes.Genetica.Genome;
+import Taxonomía.Species;
 
 public class Plant extends Lifeform {
     /// Atributos
@@ -23,14 +24,14 @@ public class Plant extends Lifeform {
         super(new Genome(Templates.plantTemplate()));
         this.rootSystem = new RootSystem();
         this.state = LifeformsStates.PLANT_IN_DAY;
-        this.reproduction = new Fragmentation();
+        this.reproduction = LifeformsReproductions.FRAGMENTATION;
     }
 
-    public Plant(Genome genome, Biomass biomass, RootSystem rootSystem) {
-        super(genome);
+    public Plant(Genome genome, Species species, Biomass biomass, RootSystem rootSystem) {
+        super(genome,species);
         this.energy = 0;
         this.biomass = biomass;
-        this.reproduction = new Fragmentation();
+        this.reproduction = LifeformsReproductions.FRAGMENTATION;
         this.rootSystem = rootSystem;
         this.state = LifeformsStates.PLANT_IN_DAY;
     }

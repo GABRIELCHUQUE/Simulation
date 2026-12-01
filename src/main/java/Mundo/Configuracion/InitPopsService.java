@@ -89,7 +89,7 @@ public final class InitPopsService {
             }
             Genome genome = new Genome(genes);
 
-            Animal animal = new Animal(genome,
+            Parameters.Animal animal = new Animal(genome,
                     BehaviorFactory.defaultBehaviors(genome.getNorm(Gen.DIET)));
             if (!world.insertLifeform(animal)) {
                 break;

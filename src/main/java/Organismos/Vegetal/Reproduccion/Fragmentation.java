@@ -22,7 +22,7 @@ public class Fragmentation implements ReproducePlStrategy {
 
         Genome genome = plant.replicateGenes();
 
-        Plant descendant = new Plant(genome,genome
+        Plant descendant = new Plant(genome,plant.getSpecies(),genome
                 .birthBiomass(plant),rootSystem);
 
         descendant.addEnergy(genome

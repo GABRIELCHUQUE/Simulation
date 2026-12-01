@@ -1,8 +1,7 @@
-package Organismos.Organos.Cerebro;
+package Organismos.Componentes.Organos.Cerebro;
 
 import Mundo.Fisico.Tile;
 import Mundo.Fisico.World;
-import Organismos.Animal;
 import Organismos.Componentes.Comportamientos.Behavior;
 import Organismos.Componentes.UtilityAI.Stimulus;
 

@@ -24,16 +24,6 @@ public final class Genome {
         }
     }
 
-    /// Métodos
-    public int get(Gen gen) {
-        Integer value = genes.get(gen);
-        return value == null ? gen.defaultValue() : value;
-    }
-
-    public double getNorm(Gen gen) {
-        return gen.normalize(get(gen));
-    }
-
     public Genome replicate() {
         Map<Gen,Integer> copy = new HashMap<>();
 
@@ -45,6 +35,22 @@ public final class Genome {
         }
 
         return new Genome(copy);
+    }
+
+    /// Métodos
+    public int get(Gen gen) {
+        Integer value = genes.get(gen);
+        return value == null ? gen.defaultValue() : value;
+    }
+
+    public Map<Gen, Integer> getGenes() {
+        return new HashMap<>(genes);
+    }
+
+    public double getNorm(Gen gen) {
+        return gen.normalize(get(gen));
+
+
     }
 
     public Genome combine(Genome other) {

@@ -2,7 +2,6 @@ package Mundo.Poblacion;
 
 import Algoritmos.Randomizer;
 import Organismos.Animal;
-import Organismos.Componentes.Biomass;
 import Organismos.Lifeform;
 
 /** Ejecuta la limpieza de un organismo muerto y devuelve sus nutrientes al suelo. */

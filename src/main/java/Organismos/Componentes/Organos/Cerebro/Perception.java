@@ -1,4 +1,4 @@
-package Organismos.Organos.Cerebro;
+package Organismos.Componentes.Organos.Cerebro;
 
 import Mundo.Fisico.Tile;
 import Mundo.Fisico.World;

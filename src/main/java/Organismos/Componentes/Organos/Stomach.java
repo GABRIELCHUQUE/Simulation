@@ -1,4 +1,4 @@
-package Organismos.Organos;
+package Organismos.Componentes.Organos;
 
 import Organismos.Componentes.Biomass;
 

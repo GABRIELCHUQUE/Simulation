@@ -107,8 +107,10 @@ public class World {
         return cycle.hasLight();
     }
 
-    public void move(Lifeform lifeform, Tile from, Tile to) {
-        popManager.move(lifeform,from,to);
+    public boolean move(Lifeform lifeform, Tile from, Tile to) {
+        boolean moved = popManager.move(lifeform, from, to);
+        if (moved) movementCount++;
+        return moved;
     }
 
     /// Singleton

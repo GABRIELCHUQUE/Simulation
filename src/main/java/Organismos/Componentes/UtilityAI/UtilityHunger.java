@@ -1,7 +1,5 @@
 package Organismos.Componentes.UtilityAI;
 
-import Organismos.Animal;
-
 public class UtilityHunger implements UtilityAI {
     @Override
     public Stimulus getStimulus() {

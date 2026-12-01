@@ -1,6 +1,5 @@
 package Organismos.Componentes.UtilityAI;
 
-import Organismos.Animal;
 import Organismos.Componentes.Genetica.Gen;
 
 public class UtilityReproduce implements UtilityAI {

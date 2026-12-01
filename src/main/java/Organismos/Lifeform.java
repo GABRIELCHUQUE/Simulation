@@ -4,6 +4,7 @@ import Organismos.Componentes.Genetica.Gen;
 import Mundo.Fisico.Tile;
 import Organismos.Componentes.Biomass;
 import Organismos.Componentes.Genetica.Genome;
+import Taxonomía.Species;
 
 import java.util.Objects;
 
@@ -24,18 +25,26 @@ public abstract class Lifeform {
     private int growthProgress;
     private int age;
 
+    private final Species species;
+
     /// Constructor
-    public Lifeform(Genome genome) {
+    public Lifeform(Genome genome, Species species) {
         this.genome = Objects.requireNonNull(genome, "El genoma no puede ser null");
         this.health = genome.get(Gen.MAX_HEALTH);
         this.energy = genome.get(Gen.MAX_ENERGY);
-        this.biomass = new Biomass(genome.get(Gen.MAX_BIOMASS),
-                genome.getNorm(Gen.BIOMASS_DENSITY));
         this.reserve = new Biomass(0,genome
                 .getNorm(Gen.BIOMASS_DENSITY));
+        this.biomass = new Biomass(genome.get(Gen.MAX_BIOMASS),
+                genome.getNorm(Gen.BIOMASS_DENSITY));
         this.reproductionCooldown = 0;
         this.growthProgress = 0;
         this.age = 0;
+
+        this.species = species;
+    }
+
+    public Lifeform(Genome genome) {
+        this(genome,new Species(genome.getGenes(),null,null));
     }
 
     /// Ciclo de vida
@@ -226,6 +235,8 @@ public abstract class Lifeform {
     }
 
     /// Otros
+    public Species getSpecies() { return species; }
+
     public double getEnergyProp() {
         return energy / genome.get(Gen.MAX_ENERGY);
     }

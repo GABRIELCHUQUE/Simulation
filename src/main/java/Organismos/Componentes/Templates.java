@@ -57,7 +57,29 @@ public final class Templates {
         return animalGenes;
     }
 
+    public static Map<Gen, Integer> carnivoreTemplate() {
+        Map<Gen, Integer> carnivoreGenes = animalTemplate();
 
+        carnivoreGenes.put(Gen.MAX_ENERGY, 60);
+        carnivoreGenes.put(Gen.MAX_BIOMASS, 35);
+        carnivoreGenes.put(Gen.MAX_HEALTH, 60);
+
+        carnivoreGenes.put(Gen.DIET, 900);
+        carnivoreGenes.put(Gen.JAW_STRENGTH, 60);
+        carnivoreGenes.put(Gen.DIGESTION_COST, 3);
+        carnivoreGenes.put(Gen.DIGESTION_RATE, 25);
+        carnivoreGenes.put(Gen.STOMACH_BIOMASS, 25);
+
+        carnivoreGenes.put(Gen.VISION_RADIUS, 6);
+        carnivoreGenes.put(Gen.MOVEMENT_POINTS, 2);
+
+        carnivoreGenes.put(Gen.REACT_TO_A_NEED, 300);
+        carnivoreGenes.put(Gen.REACT_TO_P_NEED, 100);
+        carnivoreGenes.put(Gen.DO_NOTHING_NEED, 100);
+        carnivoreGenes.put(Gen.REPRODUCTION_NEED, 400);
+
+        return carnivoreGenes;
+    }
 }
 
 

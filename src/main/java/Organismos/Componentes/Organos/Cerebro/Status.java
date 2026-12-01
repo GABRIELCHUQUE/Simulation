@@ -1,4 +1,4 @@
-package Organismos.Organos.Cerebro;
+package Organismos.Componentes.Organos.Cerebro;
 
 import Organismos.Animal;
 import Organismos.Componentes.UtilityAI.*;
