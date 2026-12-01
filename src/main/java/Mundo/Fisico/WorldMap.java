@@ -6,7 +6,6 @@ import Mundo.Configuracion.Parameters;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Encapsula la cuadrícula física, su generación y sus consultas espaciales. */
 public class WorldMap {
     /// Atributos
     private final Tile[][] tiles;
@@ -23,8 +22,6 @@ public class WorldMap {
         generateWaterPatches();
     }
 
-    /** Genera pequeñas lagunas agrupadas usando el porcentaje configurado.
-     * Se limita el agua para conservar suficiente terreno habitable.*/
     private void generateWaterPatches() {
         int total = tiles.length * tiles[0].length;
         int divisor = Math.max(1, Parameters.WATER_TILES_DIVISOR);
@@ -98,6 +95,5 @@ public class WorldMap {
         return row >= 0 && row < tiles.length && col >= 0 && col < tiles[0].length;
     }
 
-    /** Acceso de paquete para servicios del mundo; no se expone a organismos. */
     public Tile[][] tiles() { return tiles; }
 }

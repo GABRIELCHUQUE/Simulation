@@ -16,7 +16,6 @@ import java.awt.Font;
 import java.awt.Color;
 import java.util.Set;
 
-/** Controles de ejecución, velocidad, zoom y resumen de población. */
 @SuppressWarnings("serial")
 public final class ControlPanel extends JPanel {
     private final SimulationController controller;

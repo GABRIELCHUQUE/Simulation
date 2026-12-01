@@ -9,7 +9,6 @@ import Organismos.Plant;
 
 import java.util.*;
 
-/** Gestiona inserción, ocupación, movimiento e índices de los organismos. */
 public final class PopulationManager {
     /// Atributos
     private final PopulationRegister register = new PopulationRegister();

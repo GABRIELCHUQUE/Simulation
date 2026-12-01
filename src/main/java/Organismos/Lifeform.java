@@ -8,7 +8,6 @@ import Taxonomía.Species;
 
 import java.util.Objects;
 
-/** Base común para los seres vivos: salud, energía, biomasa, crecimiento y edad. */
 public abstract class Lifeform {
     /// Atributos
     private int id;
@@ -50,7 +49,6 @@ public abstract class Lifeform {
     /// Ciclo de vida
     public abstract void turn();
 
-    /** Se invoca una vez al día, no una vez por turno/hora.*/
     public void growOld() {
         age++;
     }
@@ -103,12 +101,10 @@ public abstract class Lifeform {
     }
 
     /// Métodos de consumo
-    /** Consume energía primero, después reservas y por último, biomasa corporal. */
     public double useEnergy(double amount) {
         return useEnergy(amount,true);
     }
 
-    /** Consume primero las reservas; se usa para crecimiento y costos reproductivos. */
     public double useReserve(double amount) {
         return useReserve(amount,true);
     }
@@ -165,7 +161,6 @@ public abstract class Lifeform {
         return biomassExtracted * biomassDensity;
     }
 
-    /** Añade energía; el excedente se almacena como biomasa y luego como reserva. */
     public void addEnergy(double amount) {
         if (amount <= 0 || !Double.isFinite(amount)) return;
 
@@ -183,7 +178,6 @@ public abstract class Lifeform {
     }
 
     /// Métodos de salud y crecimiento
-    /** Daño físico mitigado por ARMOR (expresado como porcentaje de reducción). */
     public double receiveDamage(double amount) {
         if (amount <= 0 || !Double.isFinite(amount) || isDead()) return 0;
         double armorPercent = genome.getNorm(Gen.ARMOR) / 100.0;
@@ -274,7 +268,6 @@ public abstract class Lifeform {
                 biomass.amount(), reserve.amount(), growthProgress, genome.get(Gen.MATURITY), age);
     }
 
-    /** Estado inicial reducido para descendientes, sin crear organismos adultos artificiales. */
     public void initializeNewborn(double energyRatio, double biomassRatio) {
         health = genome.get(Gen.MAX_HEALTH);
         energy = genome.get(Gen.MAX_ENERGY) * Math.max(0.0, Math.min(1.0, energyRatio));

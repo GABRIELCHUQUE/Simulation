@@ -61,7 +61,6 @@ public enum Gen {
         this.divisor = (byte) divisor;
     }
 
-    /** Valor mínimo empleado cuando una especie no utiliza un gen de otra familia. */
     public int defaultValue() {
         return min;
     }

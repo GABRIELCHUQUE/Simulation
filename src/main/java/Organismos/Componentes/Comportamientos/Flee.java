@@ -16,7 +16,7 @@ public class Flee implements Behavior {
 
         for (Lifeform l: animal.getNearbyLifeforms()) {
             boolean ignore = (!(l instanceof Animal)
-                    || l.isDead() || animal.getSpecies().equals(l.getSpecies()));
+                    || l.isDead() || animal.getSpecies() == l.getSpecies());
             if (ignore) continue;
 
             Tile tile = ((Animal) l).getCurrentTile();

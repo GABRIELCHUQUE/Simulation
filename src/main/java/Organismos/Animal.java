@@ -17,12 +17,9 @@ import Organismos.Componentes.UtilityAI.Stimulus;
 import Organismos.Componentes.UtilityAI.UtilityDecision;
 import Taxonomía.Species;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Animal con metabolismo, percepción, Utility AI, alimentación, combate y reproducción. */
 public class Animal extends Lifeform {
     /// Atributos
     private final Stomach stomach;
@@ -170,7 +167,7 @@ public class Animal extends Lifeform {
         return other != null && other != this
                 && canReproduce()
                 && other.canReproduce()
-                && getSpecies().equals(other.getSpecies());
+                && getSpecies() == other.getSpecies();
     }
 
     /// Métodos de movimiento

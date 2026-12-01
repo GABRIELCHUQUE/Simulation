@@ -2,11 +2,6 @@ package Mundo.Ambiente;
 
 import Mundo.Configuracion.Parameters;
 
-/**
- * Gestiona el reloj diario.
- * La simulación puede evolucionar este componente sin que World calcule
- * directamente las reglas del ciclo de luz.
- */
 public final class CycleDayNight {
     /// Atributos
     private int currentHour = 12;

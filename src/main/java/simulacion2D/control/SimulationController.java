@@ -6,7 +6,6 @@ import javax.swing.Timer;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-/** Coordina los turnos reales de World sin volver a implementar su lógica. */
 public final class SimulationController {
     private static final int MIN_DELAY_MS = 40;
     private static final int MAX_DELAY_MS = 2000;
@@ -43,7 +42,6 @@ public final class SimulationController {
         updateListener.run();
     }
 
-    /** Ejecuta exactamente un turno real, incluso cuando la simulación está pausada. */
     public void step() {
         advanceOneTurn();
     }

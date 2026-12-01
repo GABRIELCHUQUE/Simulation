@@ -14,7 +14,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/** Inicializa poblaciones usando las clases y el registro del mundo actual. */
 public final class InitPopsService {
     public PopulationReport populateDefault(World world) {
         Objects.requireNonNull(world, "world no puede ser null");

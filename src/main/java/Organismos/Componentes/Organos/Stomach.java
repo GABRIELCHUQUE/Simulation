@@ -5,7 +5,6 @@ import Organismos.Componentes.Biomass;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Almacén digestivo con capacidad limitada y digestión progresiva. */
 public final class Stomach {
     /// Atributos
     private final List<Biomass> content = new ArrayList<>();
@@ -22,7 +21,6 @@ public final class Stomach {
     }
 
     /// Métodos
-    /** Digestion devuelve la energía liberada durante este turno. */
     public double process() {
         double toDigest = digestionRate; double releasedEnergy = 0;
         for (int index = 0; index < content.size() && toDigest > 1.0e-9;) {
@@ -36,7 +34,6 @@ public final class Stomach {
         } return releasedEnergy;
     }
 
-    /** Añade como máximo el espacio disponible y devuelve la biomasa aceptada. */
     public double ingest(Biomass biomass) {
         if (biomass == null || biomass.amount() <= 0) return 0;
         double accepted = Math.min(getRemainingCapacity(), biomass.amount());

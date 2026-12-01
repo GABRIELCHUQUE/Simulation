@@ -4,7 +4,6 @@ import Algoritmos.Randomizer;
 import Organismos.Animal;
 import Organismos.Lifeform;
 
-/** Ejecuta la limpieza de un organismo muerto y devuelve sus nutrientes al suelo. */
 public final class CorpsesManager {
     public void decompose(Lifeform lifeform) {
         if (lifeform == null) return;

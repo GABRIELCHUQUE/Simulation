@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
-/** Fuente aleatoria centralizada para facilitar simulaciones reproducibles. */
 public class Randomizer {
     public static final Random RANDOM = new Random();
 

@@ -11,7 +11,6 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Información local que el animal puede utilizar durante una decisión. */
 public final class Context implements StimulusContext {
     /// Atributos
     private Tile[] area;
@@ -57,7 +56,7 @@ public final class Context implements StimulusContext {
         for (Lifeform lifeform : lifeforms) {
             if (lifeform instanceof Animal animal && animal != observer
                     && (animal.isDead() ? animal.hasEdibleBiomass() :
-                        !observer.getSpecies().equals(animal.getSpecies()))) return true;
+                        !(observer.getSpecies() == animal.getSpecies()))) return true;
         } return false;
     }
 

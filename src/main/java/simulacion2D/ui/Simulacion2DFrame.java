@@ -16,7 +16,6 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.Objects;
 
-/** Ventana principal de la simulación ecológica en vista cenital. */
 @SuppressWarnings("serial")
 public final class Simulacion2DFrame extends JFrame {
     private final SimulationController controller;

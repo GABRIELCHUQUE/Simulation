@@ -22,7 +22,6 @@ import java.awt.event.MouseEvent;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-/** Renderiza el WorldMap en vista cenital, leyendo directamente cada Tile. */
 @SuppressWarnings("serial")
 public final class WorldPanel extends JPanel {
     private static final Color EARTH_BASE = new Color(119, 151, 83);
@@ -106,7 +105,6 @@ public final class WorldPanel extends JPanel {
         g.setColor(terrainColor(tile));
         g.fillRect(x, y, tileSize, tileSize);
 
-        // Plant se aloja en el suelo y Animal en la superficie: se dibujan ambas capas.
         if (tile.getSoil() != null) {
             drawPlant(g, tile.getSoil(), x, y);
         }

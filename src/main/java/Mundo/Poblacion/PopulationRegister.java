@@ -8,10 +8,6 @@ import Organismos.Plant;
 
 import java.util.*;
 
-/**
- * Mantiene los índices de población. PopulationManager coordina
- * el registro espacial y delega aquí la consistencia de los índices.
- */
 public final class PopulationRegister {
     /// Atributos
     private final Map<Lifeform, Tile> locations = new HashMap<>();

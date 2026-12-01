@@ -15,8 +15,8 @@ public class Hunt implements Behavior {
         Tile current = animal.getCurrentTile();
         if (current == null) return;
 
-        Tile target = closestCorpseTile(area,current,animal);
-        if (target == null) target = closestLivePreyTile(area, current, animal);
+        Tile target = closestCorpseTile(current,animal);
+        if (target == null) target = closestLivePreyTile(current, animal);
         if (target == null) {animal.moveRandomly(area); return;}
 
         Animal prey = (Animal) target.getSurface();
@@ -37,11 +37,11 @@ public class Hunt implements Behavior {
     }
 
     private Tile closestPreyTile(Tile[] area, Tile current, Animal hunter) {
-        Tile corpse = closestCorpseTile(area, current, hunter);
-        return corpse != null ? corpse : closestLivePreyTile(area, current, hunter);
+        Tile corpse = closestCorpseTile(current, hunter);
+        return corpse != null ? corpse : closestLivePreyTile(current, hunter);
     }
 
-    private Tile closestCorpseTile(Tile[] area, Tile current, Animal hunter) {
+    private Tile closestCorpseTile(Tile current, Animal hunter) {
         Tile closest = null; int distance = Integer.MAX_VALUE;
 
         for (Lifeform l: hunter.getNearbyLifeforms()) {
@@ -57,12 +57,12 @@ public class Hunt implements Behavior {
         } return closest;
     }
 
-    private Tile closestLivePreyTile(Tile[] area, Tile current, Animal hunter) {
+    private Tile closestLivePreyTile(Tile current, Animal hunter) {
         Tile closest = null; int distance = Integer.MAX_VALUE;
 
         for (Lifeform l: hunter.getNearbyLifeforms()) {
             boolean ignore = (!(l instanceof Animal) || l.isDead()
-                    || hunter.getSpecies().equals(l.getSpecies()));
+                    || hunter.getSpecies() == l.getSpecies());
             if (ignore) continue;
 
             Tile tile = ((Animal) l).getCurrentTile();

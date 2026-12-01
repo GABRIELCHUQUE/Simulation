@@ -5,7 +5,6 @@ import Organismos.Componentes.UtilityAI.Stimulus;
 import java.util.EnumMap;
 import java.util.Map;
 
-/** Construye las acciones disponibles según la dieta normalizada del genoma. */
 public final class BehaviorFactory {
     private BehaviorFactory() { }
 
