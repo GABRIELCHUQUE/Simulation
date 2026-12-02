@@ -12,6 +12,7 @@ public abstract class Lifeform {
     /// Atributos
     private int id;
 
+    private final Species species;
     protected final Genome genome;
 
     protected double health;
@@ -24,10 +25,12 @@ public abstract class Lifeform {
     private int growthProgress;
     private int age;
 
-    private final Species species;
-
     /// Constructor
-    public Lifeform(Genome genome, Species species) {
+    public Lifeform(Species species) {
+        this(species,species.getGenome());
+    }
+
+    public Lifeform(Species species, Genome genome) {
         this.genome = Objects.requireNonNull(genome, "El genoma no puede ser null");
         this.health = genome.get(Gen.MAX_HEALTH);
         this.energy = genome.get(Gen.MAX_ENERGY);
@@ -40,10 +43,6 @@ public abstract class Lifeform {
         this.age = 0;
 
         this.species = species;
-    }
-
-    public Lifeform(Genome genome) {
-        this(genome,new Species(genome.genes(),null,null));
     }
 
     /// Ciclo de vida

@@ -12,6 +12,6 @@ public class AsleepAState implements AnimalState {
 
     @Override
     public void metabolism(Animal animal) {
-        animal.useEnergy(animal.getQuota() / 7);
+        animal.useReserve(animal.getQuota() / 8.5);
     }
 }

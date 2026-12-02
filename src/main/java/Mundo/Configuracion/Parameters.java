@@ -37,5 +37,6 @@ public final class Parameters {
 
     /// ECOLOGÍA
     public static final int HERBIVORE_PREY_PER_CARNIVORE = 8;
+    public static final int MIN_HERBIVORE_PREY_FOR_CARNIVORES = 4;
 }
 

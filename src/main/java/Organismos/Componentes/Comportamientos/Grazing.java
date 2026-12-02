@@ -7,7 +7,7 @@ import Organismos.Lifeform;
 import Organismos.Plant;
 
 import java.util.List;
-/** Busca una planta viva con biomasa disponible y la cosecha o se aproxima a ella. */
+
 public class Grazing implements Behavior {
     @Override
     public void execute(Tile[] area, Animal animal) {

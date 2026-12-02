@@ -63,7 +63,7 @@ public class Mating implements Behavior {
         if (birthTile == null) return;
 
         Animal offspring = createOffspring(a, b);
-        // if (!world.canAddAnimal(offspring)) return;
+        if (!world.canAddAnimal(offspring)) return;
 
         if (!world.insertLifeform(offspring, birthTile.getRow(), birthTile.getCol()))
             return;
@@ -79,7 +79,7 @@ public class Mating implements Behavior {
     private Animal createOffspring(Animal a, Animal b) {
         Genome childGenome = a.getGenome().combine(b.getGenome());
 
-        Animal offspring = new Animal(childGenome, BehaviorFactory.defaultBehaviors(
+        Animal offspring = new Animal(a.getSpecies(),childGenome,BehaviorFactory.defaultBehaviors(
                 childGenome.getNorm(Gen.DIET)));
 
         offspring.initializeNewborn(Parameters.OFFSPRING_INITIAL_ENERGY_FACTOR,

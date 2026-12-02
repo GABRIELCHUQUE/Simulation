@@ -10,11 +10,11 @@ import java.util.Map;
 public final class Status {
     private static final List<UtilityAI> UTILITIES = List.of(
             new UtilityThreatNearby(),
-            new UtilitySleep(),
             new UtilityHunger(),
-            new UtilityReproduce(),
-            new UtilityPlantNearby(),
             new UtilityAnimalNearby(),
+            new UtilitySleep(),
+            new UtilityPlantNearby(),
+            new UtilityReproduce(),
             new UtilityNoReaction()
     );
 

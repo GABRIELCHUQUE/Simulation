@@ -12,9 +12,6 @@ import Mundo.Fisico.World;
 import Organismos.Componentes.Genetica.Genome;
 import Organismos.Plant;
 
-import java.util.HashSet;
-import java.util.Set;
-
 public class Fragmentation implements ReproducePlStrategy {
     @Override
     public boolean reproduction(Plant plant) {
@@ -36,8 +33,7 @@ public class Fragmentation implements ReproducePlStrategy {
         childSystem.addCentralNode(candidate, tile);
 
         Genome genome = plant.replicateGenes();
-
-        Plant descendant = new Plant(genome, plant.getSpecies(),
+        Plant descendant = new Plant(plant.getSpecies(),genome,
                 genome.birthBiomass(plant), childSystem);
 
         descendant.addEnergy(genome.birthEnergy(plant));

@@ -21,14 +21,14 @@ public class Plant extends Lifeform {
 
     /// Constructors
     public Plant() {
-        super(new Genome(Templates.plantTemplate()));
+        super(Templates.FIRST_PLANT);
         this.rootSystem = new RootSystem();
         this.state = LifeformsStates.PLANT_IN_DAY;
         this.reproduction = LifeformsReproductions.FRAGMENTATION;
     }
 
-    public Plant(Genome genome, Species species, Biomass biomass, RootSystem rootSystem) {
-        super(genome,species);
+    public Plant(Species species, Genome genome, Biomass biomass, RootSystem rootSystem) {
+        super(species,genome);
         this.energy = 0;
         this.biomass = biomass;
         this.reproduction = LifeformsReproductions.FRAGMENTATION;
@@ -79,7 +79,7 @@ public class Plant extends Lifeform {
 
     public double photosynthesis(int light, double water) {
         int lightResistance = genome.get(Gen.LIGHT_RESISTANCE);
-        if (light > lightResistance) health -= (light - lightResistance) /10.0;
+        if (light > lightResistance) receiveTrueDamage((light - lightResistance) / 10.0);
 
         if (water <= 0 || light <= 0) return 0;
 

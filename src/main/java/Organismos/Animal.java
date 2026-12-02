@@ -13,6 +13,7 @@ import Organismos.Componentes.Genetica.Gen;
 import Organismos.Componentes.Genetica.Genome;
 import Organismos.Componentes.Organos.Cerebro.Brain;
 import Organismos.Componentes.Organos.Stomach;
+import Organismos.Componentes.Templates;
 import Organismos.Componentes.UtilityAI.Stimulus;
 import Organismos.Componentes.UtilityAI.UtilityDecision;
 import Taxonomía.Species;
@@ -30,17 +31,26 @@ public class Animal extends Lifeform {
     private AnimalState state;
 
     /// Constructor
-    public Animal(Genome genome, Map<Stimulus, Behavior> behaviors, Species species) {
-        super(genome, species);
+    public Animal() {
+        super(Templates.FIRST_ANIMAL);
         this.stomach = new Stomach(genome.stomachCapacity(),
                 genome.get(Gen.DIGESTION_RATE));
-        this.brain = new Brain(behaviors);
+        this.brain = new Brain(getSpecies().getBehaviors());
         this.awakeTime = 0;
         this.state = LifeformsStates.ANIMAL_AWAKE;
     }
 
-    public Animal(Genome genome, Map<Stimulus, Behavior> behaviors) {
-        super(genome);
+    public Animal(Species species) {
+        super(species);
+        this.stomach = new Stomach(genome.stomachCapacity(),
+                genome.get(Gen.DIGESTION_RATE));
+        this.brain = new Brain(species.getBehaviors());
+        this.awakeTime = 0;
+        this.state = LifeformsStates.ANIMAL_AWAKE;
+    }
+
+    public Animal(Species species, Genome genome, Map<Stimulus, Behavior> behaviors) {
+        super(species,genome);
         this.stomach = new Stomach(genome.stomachCapacity(),
                 genome.get(Gen.DIGESTION_RATE));
         this.brain = new Brain(behaviors);

@@ -4,7 +4,6 @@ import Mundo.Fisico.Tile;
 import Organismos.Animal;
 import Organismos.Lifeform;
 
-/** Aleja a la presa del depredador visible más cercano. */
 public class Flee implements Behavior {
     @Override
     public void execute(Tile[] area, Animal animal) {

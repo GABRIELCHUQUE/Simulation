@@ -3,6 +3,7 @@ package Taxonomía;
 import Algoritmos.NameGenerator;
 import Organismos.Componentes.Comportamientos.Behavior;
 import Organismos.Componentes.Genetica.Gen;
+import Organismos.Componentes.Genetica.Genome;
 import Organismos.Componentes.UtilityAI.Stimulus;
 
 import java.util.*;
@@ -12,14 +13,14 @@ public class Species {
     private static final List<Species> species = new ArrayList<>();
 
     /// Atributos
-    private final Map<Gen,Integer> genes;
+    private final Genome genome;
     private final Map<Stimulus, Behavior> behaviors;
     private final Species parent;
     private String name;
 
     /// Constructor
-    public Species(Map<Gen, Integer> genes, Map<Stimulus, Behavior> behaviors, Species parent) {
-        this.genes = new HashMap<>(genes);
+    public Species(Genome genome, Map<Stimulus, Behavior> behaviors, Species parent) {
+        this.genome = genome;
         this.behaviors = behaviors == null
                 ? null
                 : new EnumMap<>(behaviors);
@@ -29,8 +30,8 @@ public class Species {
         species.add(this);
     }
 
-    public Species(Map<Gen,Integer> genes, Map<Stimulus, Behavior> behaviors) {
-        this(genes,behaviors,null);
+    public Species(Genome genome, Map<Stimulus, Behavior> behaviors) {
+        this(genome,behaviors,null);
     }
 
     /// Getters
@@ -38,8 +39,12 @@ public class Species {
         return Collections.unmodifiableList(species);
     }
 
-    public Map<Gen, Integer> getGenes() {
-        return Collections.unmodifiableMap(genes);
+    public Map<Stimulus, Behavior> getBehaviors() {
+        return behaviors;
+    }
+
+    public Genome getGenome() {
+        return genome;
     }
 
     public Species getParent() {

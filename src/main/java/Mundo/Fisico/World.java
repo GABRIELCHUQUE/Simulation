@@ -249,6 +249,22 @@ public class World {
         return moved;
     }
 
+    public boolean canAddAnimal(Animal animal) {
+        if (animal == null) return false;
+        int land = Math.max(1, getLandTiles());
+        if (animal.isCarnivore()) {
+            int prey = getHerbivoreCount() + getOmnivoreCount();
+            if (prey < Mundo.Configuracion.Parameters.MIN_HERBIVORE_PREY_FOR_CARNIVORES) {
+                return false;
+            }
+            int cap = Math.max(1, prey / Mundo.Configuracion.Parameters.HERBIVORE_PREY_PER_CARNIVORE);
+            return getCarnivoreCount() < cap;
+        }
+        int cap = Math.max(4, (int) Math.ceil(land * 0.08));
+        return getHerbivoreCount() + getOmnivoreCount() < cap;
+    }
+
+
     /// Singleton
     public static synchronized World getWorld() {
         return getWorld(100,80);

@@ -4,14 +4,10 @@ import Mundo.Fisico.Terrain;
 import Mundo.Fisico.Tile;
 import Mundo.Fisico.World;
 import Organismos.Animal;
-import Organismos.Componentes.Comportamientos.BehaviorFactory;
-import Organismos.Componentes.Genetica.Gen;
-import Organismos.Componentes.Genetica.Genome;
 import Organismos.Componentes.Templates;
 import Organismos.Plant;
+import Taxonomía.Species;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 
 public final class InitPopsService {
@@ -41,7 +37,6 @@ public final class InitPopsService {
         return populateInitial(world, plants, pureHerbivores, omnivores, carnivores);
     }
 
-    /** Compatibilidad con llamadas que solo necesitan herbívoros y carnívoros. */
     public PopulationReport populateInitial(World world, int plants, int herbivores, int carnivores) {
         return populateInitial(world, plants, herbivores, 0, carnivores);
     }
@@ -54,9 +49,9 @@ public final class InitPopsService {
         }
 
         int insertedPlants = insertPlants(world, plants);
-        int insertedHerbivores = insertAnimals(world, herbivores, 1.0);
-        int insertedOmnivores = insertAnimals(world, omnivores, 5.0);
-        int insertedCarnivores = insertAnimals(world, carnivores, 9.0);
+        int insertedHerbivores = insertAnimals(world, herbivores, Templates.FIRST_ANIMAL);
+        int insertedOmnivores = insertAnimals(world, omnivores, Templates.FIRST_OMNIVORE);
+        int insertedCarnivores = insertAnimals(world, carnivores, Templates.FIRST_CARNIVORE);
         return new PopulationReport(insertedPlants, insertedHerbivores,
                 insertedOmnivores, insertedCarnivores);
     }
@@ -85,31 +80,16 @@ public final class InitPopsService {
         return inserted;
     }
 
-    private int insertAnimals(World world, int requested, double diet) {
+    private int insertAnimals(World world, int requested, Species species) {
         int inserted = 0;
         for (int i = 0; i < requested; i++) {
-            Map<Gen, Integer> genes = new HashMap<>(Templates.animalTemplate());
-            genes.put(Gen.DIET, (int) Math.round(diet * 100));
-            if (diet > 7.5) {
-                genes.put(Gen.JAW_STRENGTH, 40);
-                genes.put(Gen.STOMACH_BIOMASS, 85);
-                genes.put(Gen.DIGESTION_RATE, 40);
-                genes.put(Gen.VISION_RADIUS, 120);
-            }
-
-            Genome genome = new Genome(genes);
-
-            Animal animal = new Animal(genome, BehaviorFactory.defaultBehaviors(genome.getNorm(Gen.DIET)));
-            if (!world.insertLifeform(animal)) {
-                break;
-            }
+            Animal animal = new Animal(species);
+            if (!world.insertLifeform(animal)) break;
             inserted++;
-        }
-        return inserted;
+        } return inserted;
     }
 
     public record PopulationReport(int plants, int herbivores, int omnivores, int carnivores) {
-        /** Constructor compatible con el informe anterior de tres categorías. */
         public PopulationReport(int plants, int herbivores, int carnivores) {
             this(plants, herbivores, 0, carnivores);
         }

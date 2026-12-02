@@ -18,11 +18,14 @@ public final class Test {
         world.getMap().print();
         System.out.println("-----------------");
 
+        /*
         Animal animal = new Animal(
                 new Genome(Templates.animalTemplate()),
                 BehaviorFactory.defaultBehaviors()
         );
         world.insertLifeform(animal, 1, 1);
+
+         */
 
         for (int turn = 1; turn <= 100; turn++) {
             world.turn();

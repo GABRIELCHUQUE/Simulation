@@ -5,7 +5,6 @@ import Mundo.Poblacion.CombatManager;
 import Organismos.Animal;
 import Organismos.Lifeform;
 
-/** Persigue presas no carnívoras, inicia combates y aprovecha cadáveres cercanos. */
 public class Hunt implements Behavior {
     @Override
     public void execute(Tile[] area, Animal animal) {
