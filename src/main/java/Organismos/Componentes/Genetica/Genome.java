@@ -1,6 +1,7 @@
 package Organismos.Componentes.Genetica;
 
 import Algoritmos.Randomizer;
+import Algoritmos.Replicator;
 import Organismos.Componentes.Biomass;
 import Mundo.Configuracion.Parameters;
 import Organismos.Lifeform;
@@ -8,7 +9,7 @@ import Organismos.Lifeform;
 import java.util.HashMap;
 import java.util.Map;
 
-public record Genome(Map<Gen, Integer> genes) {
+public record Genome(Map<Gen, Integer> genes) implements Replicator<Genome> {
     /// Constructor
     public Genome(Map<Gen, Integer> genes) {
         if (genes == null || genes.isEmpty()) throw new IllegalArgumentException("El genoma no puede estar vacío");
@@ -21,13 +22,14 @@ public record Genome(Map<Gen, Integer> genes) {
         }
     }
 
+    @Override
     public Genome replicate() {
         Map<Gen, Integer> copy = new HashMap<>();
 
         for (Gen gen : genes.keySet()) {
             int value = genes.get(gen);
             if (Randomizer.probability(Parameters.MUTATION_CHANCE))
-                value += Randomizer.randomRange(-1, 1);
+                value += Randomizer.randomRange(-2, 2);
             copy.put(gen, gen.clamp(value));
         }
 

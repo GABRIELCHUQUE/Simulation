@@ -8,11 +8,10 @@ import Mundo.Fisico.World;
 import Organismos.Animal;
 import Organismos.Componentes.Genetica.Gen;
 import Organismos.Componentes.Genetica.Genome;
+import Organismos.Componentes.Templates;
 import Organismos.Lifeform;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 public class Mating implements Behavior {
     @Override
@@ -78,9 +77,15 @@ public class Mating implements Behavior {
 
     private Animal createOffspring(Animal a, Animal b) {
         Genome childGenome = a.getGenome().combine(b.getGenome());
+        double dietValue = childGenome.getNorm(Gen.DIET);
 
-        Animal offspring = new Animal(a.getSpecies(),childGenome,BehaviorFactory.defaultBehaviors(
-                childGenome.getNorm(Gen.DIET)));
+        Behaviors behaviors;
+
+        if (dietValue > 7.5) behaviors = Templates.carnivoreBehaviors(a.replicateBehaviors());
+        else if (dietValue > 2.5) behaviors = Templates.omnivoreBehaviors(a.replicateBehaviors());
+        else behaviors = Templates.herbivoreBehaviors(a.replicateBehaviors());
+
+        Animal offspring = new Animal(a.getSpecies(),childGenome,behaviors);
 
         offspring.initializeNewborn(Parameters.OFFSPRING_INITIAL_ENERGY_FACTOR,
                 0.45);

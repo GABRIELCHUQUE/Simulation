@@ -1,6 +1,5 @@
 package Mundo.Configuracion;
 
-/** Parámetros de simulación centralizados. Los valores conservan el balance existente. */
 public final class Parameters {
     /// PARÁMETROS AMBIENTALES
     public static final byte PRECIPITATION_CHANCE = 15;
@@ -25,7 +24,8 @@ public final class Parameters {
     public static final int CARNIVORE_START_CAPACITY = 625;
 
     /// PARÁMETROS DE LOS ORGANISMOS
-    public static final double MUTATION_CHANCE = 0.15;
+    public static final int MUTATION_CHANCE = 15;
+    public static final int BEHAVIOR_MUTATION_CHANCE = 10;
 
     /// PARÁMETROS ANIMALES
     public static final int REST_AMOUNT = 15;

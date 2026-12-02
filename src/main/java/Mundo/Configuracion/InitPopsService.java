@@ -6,7 +6,7 @@ import Mundo.Fisico.World;
 import Organismos.Animal;
 import Organismos.Componentes.Templates;
 import Organismos.Plant;
-import Taxonomía.Species;
+import Taxonomy.Species;
 
 import java.util.Objects;
 

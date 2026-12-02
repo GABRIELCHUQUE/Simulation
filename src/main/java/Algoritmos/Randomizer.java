@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class Randomizer {
     public static final Random RANDOM = new Random();
@@ -41,5 +42,14 @@ public class Randomizer {
 
     public static int randomRange(int min, int max) {
         return  (int) (Math.random() * (max - min + 1)) + min;
+    }
+
+    @SafeVarargs
+    public static <T> T randomOf(T... values) {
+        if (values == null || values.length == 0) {
+            throw new IllegalArgumentException("La lista no puede estar vacía");
+        }
+
+        return values[ThreadLocalRandom.current().nextInt(values.length)];
     }
 }

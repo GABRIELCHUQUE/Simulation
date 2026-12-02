@@ -1,15 +1,20 @@
 package Organismos.Componentes;
 
-import Organismos.Componentes.Comportamientos.BehaviorFactory;
+import Organismos.Componentes.Comportamientos.AnimalBehaviors;
+import Organismos.Componentes.Comportamientos.Behavior;
+import Organismos.Componentes.Comportamientos.Behaviors;
 import Organismos.Componentes.Genetica.Gen;
 import Organismos.Componentes.Genetica.Genome;
-import Taxonomía.Species;
+import Organismos.Componentes.UtilityAI.Stimulus;
+import Taxonomy.Species;
 
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
 public final class Templates {
-    public static Map<Gen,Integer> lucaTemplate() {
+    /// GENES
+    private static Map<Gen,Integer> lucaTemplate() {
         Map<Gen,Integer> LUCA = new HashMap<>();
         LUCA.put(Gen.MAX_BIOMASS, 20);
         LUCA.put(Gen.MIN_BIOMASS, 20);
@@ -29,7 +34,7 @@ public final class Templates {
         return LUCA;
     }
 
-    public static Map<Gen,Integer> plantTemplate() {
+    private static Map<Gen,Integer> plantTemplate() {
         Map<Gen,Integer> plantGenes = lucaTemplate();
         plantGenes.put(Gen.QUOTA_WATER,1);
         plantGenes.put(Gen.PHOTO_EFFICIENCY,4);
@@ -38,7 +43,7 @@ public final class Templates {
         return plantGenes;
     }
 
-    public static Map<Gen,Integer> animalTemplate() {
+    private static Map<Gen,Integer> animalTemplate() {
         Map<Gen,Integer> animalGenes = lucaTemplate();
         animalGenes.put(Gen.MAX_ENERGY, 50);
         animalGenes.put(Gen.MAX_BIOMASS, 30);
@@ -59,7 +64,7 @@ public final class Templates {
         return animalGenes;
     }
 
-    public static Map<Gen, Integer> carnivoreTemplate() {
+    private static Map<Gen, Integer> carnivoreTemplate() {
         Map<Gen, Integer> carnivoreGenes = animalTemplate();
 
         carnivoreGenes.put(Gen.MAX_ENERGY, 60);
@@ -83,7 +88,7 @@ public final class Templates {
         return carnivoreGenes;
     }
 
-    public static Map<Gen, Integer> omnivoreTemplate() {
+    private static Map<Gen, Integer> omnivoreTemplate() {
         Map<Gen, Integer> omnivoreGenes = animalTemplate();
 
         omnivoreGenes.put(Gen.MAX_ENERGY, 55);
@@ -107,17 +112,57 @@ public final class Templates {
         return omnivoreGenes;
     }
 
+    /// COMPORTAMIENTOS
+    private static Behaviors defaultBehaviors() {
+        Map<Stimulus, Behavior> behaviors = new EnumMap<>(Stimulus.class);
+        behaviors.put(Stimulus.SLEEPINESS, AnimalBehaviors.REST);
+        behaviors.put(Stimulus.REPRODUCTION, AnimalBehaviors.MATING);
+        behaviors.put(Stimulus.NO_REACTION, AnimalBehaviors.EXPLORE);
+        behaviors.put(Stimulus.PLANT_NEARBY, AnimalBehaviors.GRAZING);
+        behaviors.put(Stimulus.ANIMAL_NEARBY, AnimalBehaviors.HUNT);
+        behaviors.put(Stimulus.THREAT_NEARBY, AnimalBehaviors.FLEE);
+        return new Behaviors(behaviors);
+    }
+
+    public static Behaviors herbivoreBehaviors() {
+        return herbivoreBehaviors(defaultBehaviors());
+    }
+
+    public static Behaviors herbivoreBehaviors(Behaviors behaviors) {
+        behaviors.put(Stimulus.HUNGER,AnimalBehaviors.GRAZING);
+        return behaviors;
+    }
+
+    public static Behaviors carnivoreBehaviors() {
+        return carnivoreBehaviors(defaultBehaviors());
+    }
+
+    public static Behaviors carnivoreBehaviors(Behaviors behaviors) {
+        behaviors.put(Stimulus.HUNGER, AnimalBehaviors.HUNT);
+        return behaviors;
+    }
+
+    public static Behaviors omnivoreBehaviors() {
+        return omnivoreBehaviors(defaultBehaviors());
+    }
+
+    public static Behaviors omnivoreBehaviors(Behaviors behaviors) {
+        behaviors.put(Stimulus.HUNGER, AnimalBehaviors.FORAGE);
+        return behaviors;
+    }
+
+    /// ESPECIES
     public static Species FIRST_PLANT = new
             Species(new Genome(plantTemplate()),null);
 
     public static Species FIRST_ANIMAL = new
-            Species(new Genome(animalTemplate()), BehaviorFactory.defaultBehaviors());
+            Species(new Genome(animalTemplate()),herbivoreBehaviors());
 
     public static Species FIRST_CARNIVORE = new
-            Species(new Genome(carnivoreTemplate()),BehaviorFactory.defaultBehaviors(9));
+            Species(new Genome(carnivoreTemplate()),carnivoreBehaviors());
 
     public static Species FIRST_OMNIVORE = new
-            Species(new Genome(omnivoreTemplate()), BehaviorFactory.defaultBehaviors(5));
+            Species(new Genome(omnivoreTemplate()),omnivoreBehaviors());
 }
 
 

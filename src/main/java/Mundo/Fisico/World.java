@@ -23,11 +23,9 @@ public class World {
     private final PopulationManager popManager = new PopulationManager();
     private final CorpsesManager corpsesManager = new CorpsesManager();
 
-    private final Set<Lifeform> countedDeaths = new HashSet<>();
     private long birthCount;
     private long animalBirthCount;
     private long plantBirthCount;
-    private long deathCount;
     private long animalDeathCount;
     private long plantDeathCount;
     private long killCount;
@@ -111,7 +109,7 @@ public class World {
     }
 
     public long getDeathCount() {
-        return deathCount;
+        return animalDeathCount + plantDeathCount;
     }
 
     public long getAnimalDeathCount() {
@@ -264,6 +262,15 @@ public class World {
         return getHerbivoreCount() + getOmnivoreCount() < cap;
     }
 
+    public void recordAnimalDead(Animal animal) {
+        animalDeathCount++;
+        addEvent("Muerte: Animal #" + animal.getId());
+    }
+
+    public void recordPlantDead(Plant plant) {
+        plantDeathCount++;
+        addEvent("Muerte: Planta #" + plant.getId());
+    }
 
     /// Singleton
     public static synchronized World getWorld() {

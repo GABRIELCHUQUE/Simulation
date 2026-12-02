@@ -1,9 +1,6 @@
 package simulacion2D.ui;
 
 import Mundo.Fisico.World;
-import Organismos.Animal;
-import Organismos.Lifeform;
-import Organismos.Plant;
 import simulacion2D.control.SimulationController;
 import simulacion2D.view.WorldPanel;
 
@@ -14,7 +11,6 @@ import javax.swing.JSlider;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Color;
-import java.util.Set;
 
 @SuppressWarnings("serial")
 public final class ControlPanel extends JPanel {

@@ -11,7 +11,7 @@ import Organismos.Componentes.Genetica.Gen;
 import Organismos.Componentes.Templates;
 import Organismos.Componentes.Biomass;
 import Organismos.Componentes.Genetica.Genome;
-import Taxonomía.Species;
+import Taxonomy.Species;
 
 public class Plant extends Lifeform {
     /// Atributos

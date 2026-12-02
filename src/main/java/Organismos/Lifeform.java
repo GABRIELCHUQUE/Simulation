@@ -4,7 +4,7 @@ import Organismos.Componentes.Genetica.Gen;
 import Mundo.Fisico.Tile;
 import Organismos.Componentes.Biomass;
 import Organismos.Componentes.Genetica.Genome;
-import Taxonomía.Species;
+import Taxonomy.Species;
 
 import java.util.Objects;
 
@@ -239,14 +239,6 @@ public abstract class Lifeform {
     public Biomass getBiomass() { return biomass; }
 
     public int getId() { return id; }
-
-    public int getAge() { return age; }
-
-    public int getGrowthProgress() { return growthProgress; }
-
-    public double getHealth() { return health; }
-
-    public double getEnergy() { return energy; }
 
     public Genome getGenome() { return genome; }
 

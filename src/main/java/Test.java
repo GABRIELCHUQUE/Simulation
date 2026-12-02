@@ -2,12 +2,8 @@ import Mundo.Fisico.World;
 import Organismos.Animal;
 import Organismos.Lifeform;
 import Organismos.Plant;
-import Organismos.Componentes.Comportamientos.BehaviorFactory;
-import Organismos.Componentes.Genetica.Genome;
-import Organismos.Componentes.Templates;
 import Organismos.Componentes.UtilityAI.UtilityDecision;
 
-/** Prueba manual mínima del motor de simulación. */
 public final class Test {
     private Test() {
     }
@@ -18,14 +14,10 @@ public final class Test {
         world.getMap().print();
         System.out.println("-----------------");
 
-        /*
-        Animal animal = new Animal(
-                new Genome(Templates.animalTemplate()),
-                BehaviorFactory.defaultBehaviors()
-        );
+        Animal animal = new Animal();
         world.insertLifeform(animal, 1, 1);
 
-         */
+
 
         for (int turn = 1; turn <= 100; turn++) {
             world.turn();

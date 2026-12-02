@@ -4,19 +4,17 @@ import Mundo.Fisico.Tile;
 import Mundo.Fisico.World;
 import Organismos.Animal;
 import Organismos.Componentes.Comportamientos.Behavior;
+import Organismos.Componentes.Comportamientos.Behaviors;
 import Organismos.Componentes.UtilityAI.Stimulus;
 import Organismos.Componentes.UtilityAI.UtilityDecision;
 import Organismos.Lifeform;
 
-import java.util.EnumMap;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
 public final class Brain {
     /// Atributos
-    private final Map<Stimulus, Behavior> behaviors;
-
+    private final Behaviors behaviors;
     private final Context context = new Context();
     private final Perception perception = new Perception();
     private final Status status = new Status();
@@ -24,10 +22,9 @@ public final class Brain {
     private UtilityDecision lastDecision;
 
     /// Constructor
-    public Brain(Map<Stimulus, Behavior> behaviors) {
+    public Brain(Behaviors behaviors) {
         Objects.requireNonNull(behaviors, "behaviors no puede ser null");
-        this.behaviors = new EnumMap<>(Stimulus.class);
-        this.behaviors.putAll(behaviors);
+        this.behaviors = behaviors;
     }
 
     /// Métodos de comportamiento
@@ -38,7 +35,11 @@ public final class Brain {
 
     public Behavior getBehavior(Animal animal) {
         Stimulus stimulus = decide(animal).selectedStimulus();
-        return behaviors.getOrDefault(stimulus, Behavior.NO_OP);
+        return behaviors.behaviors().getOrDefault(stimulus, Behavior.NO_OP);
+    }
+
+    public Behaviors replicateBehaviors() {
+        return behaviors.replicate();
     }
 
     /// Métodos de contexto

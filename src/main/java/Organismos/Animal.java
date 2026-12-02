@@ -7,6 +7,7 @@ import Mundo.Fisico.Tile;
 import Mundo.Fisico.World;
 import Organismos.Componentes.Biomass;
 import Organismos.Componentes.Comportamientos.Behavior;
+import Organismos.Componentes.Comportamientos.Behaviors;
 import Organismos.Componentes.Estados.Animal.AnimalState;
 import Organismos.Componentes.Estados.LifeformsStates;
 import Organismos.Componentes.Genetica.Gen;
@@ -14,11 +15,9 @@ import Organismos.Componentes.Genetica.Genome;
 import Organismos.Componentes.Organos.Cerebro.Brain;
 import Organismos.Componentes.Organos.Stomach;
 import Organismos.Componentes.Templates;
-import Organismos.Componentes.UtilityAI.Stimulus;
 import Organismos.Componentes.UtilityAI.UtilityDecision;
-import Taxonomía.Species;
+import Taxonomy.Species;
 
-import java.util.Map;
 import java.util.Set;
 
 public class Animal extends Lifeform {
@@ -49,7 +48,7 @@ public class Animal extends Lifeform {
         this.state = LifeformsStates.ANIMAL_AWAKE;
     }
 
-    public Animal(Species species, Genome genome, Map<Stimulus, Behavior> behaviors) {
+    public Animal(Species species, Genome genome, Behaviors behaviors) {
         super(species,genome);
         this.stomach = new Stomach(genome.stomachCapacity(),
                 genome.get(Gen.DIGESTION_RATE));
@@ -180,6 +179,10 @@ public class Animal extends Lifeform {
                 && getSpecies() == other.getSpecies();
     }
 
+    public Behaviors replicateBehaviors() {
+        return brain.replicateBehaviors();
+    }
+
     /// Métodos de movimiento
     public boolean moveToward(Tile target) {
         if (target == null) return false;
@@ -222,7 +225,7 @@ public class Animal extends Lifeform {
 
         for (Tile t: area) {
             if (!isAvailableDestination(t, from)) continue;
-            int auxDistance = chebyshevDistance(from, danger);
+            int auxDistance = chebyshevDistance(t, danger);
 
             if (distance > auxDistance) continue;
             if (distance < auxDistance) {
@@ -247,7 +250,6 @@ public class Animal extends Lifeform {
 
         for (Tile t: area) {
             if (!isAvailableDestination(t, from)) continue;
-            count++;
             if (Randomizer.nextInt(++count) == 0) selected = t;
         }
 
@@ -288,7 +290,9 @@ public class Animal extends Lifeform {
     }
 
     private int getMovementPoints() {
-        return (int) genome.getNorm(Gen.MOVEMENT_POINTS);
+        double movement = genome.getNorm(Gen.MOVEMENT_POINTS);;
+
+        return (int) (movement * getHealthProp());
     }
 
     private int getVisionRadius() {
